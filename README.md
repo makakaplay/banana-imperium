@@ -1,6 +1,14 @@
-# Banana Imperium 2.7.0 · Living World
+# Banana Imperium 2.8.0 · Roman Empire
 
 Трёхмерная браузерная игра на Three.js. Вымышленная альтернативная античность.
+
+## Roman Empire
+**[Играть в браузере](https://makakaplay.github.io/banana-imperium/)**.
+**U → Римская империя** открывает карту городов, маршруты, задания и гардероб.
+На телефоне это же меню доступно из паузы. Посети Колизей и дворец, зайди
+в кафе или сними номер, затем отправляйся в Остию, Помпеи или Капую.
+
+[Управление и откат](docs/ROMAN-EMPIRE.md) · [Результаты проверок](docs/results/ROMAN-EMPIRE-QA.md).
 
 ## Living World
 **[Играть в браузере](https://makakaplay.github.io/banana-imperium/?v=2.7.0)**.
