@@ -1,0 +1,55 @@
+name: Banana Imperium - two-network co-op check
+on:
+  push:
+    branches: [qa/internet-two-networks]
+permissions:
+  contents: read
+jobs:
+  room:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.room.outputs.code }}
+    steps:
+      - id: room
+        run: node -e "console.log('code='+require('node:crypto').randomBytes(16).toString('hex'))" >> "$GITHUB_OUTPUT"
+  host:
+    needs: room
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      network: ${{ steps.test.outputs.network }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-audit --no-fund --no-save playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - id: test
+        run: node qa-online-browser.mjs host
+        env:
+          ROOM: ${{ needs.room.outputs.code }}
+  guest:
+    needs: room
+    runs-on: windows-latest
+    timeout-minutes: 8
+    outputs:
+      network: ${{ steps.test.outputs.network }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-audit --no-fund --no-save playwright@1.58.2
+      - run: npx playwright install chromium
+      - id: test
+        run: node qa-online-browser.mjs guest
+        env:
+          ROOM: ${{ needs.room.outputs.code }}
+  verify:
+    needs: [host, guest]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm independent public IPv4 prefixes
+        env:
+          A: ${{ needs.host.outputs.network }}
+          B: ${{ needs.guest.outputs.network }}
+        run: test -n "$A" && test -n "$B" && test "$A" != "$B" && echo "Confirmed: independent public IPv4 /24 prefixes, both browsers exchanged state."
