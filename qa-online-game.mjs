@@ -34,7 +34,7 @@ try {
   // public game, renderer, assets and network modules are otherwise unchanged.
   await route.fulfill({response:res,body:body.replace('r=t==="host"?s():o','r=t==="host"?(window.__biProbeRoom??s()):o').replace('q=!0,b.showGame(!0)','q=!0,window.__biQA=M.tests,b.showGame(!0)')});
  });
- const w=(s,arg=null,ms=33000)=>p.waitForFunction(s,arg,{timeout:ms,polling:50});
+ const w=(s,arg=null,ms=33000)=>p.waitForFunction(s.includes('=>')?'('+s+')('+JSON.stringify(arg)+')':s,null,{timeout:ms,polling:50});
  const at=(s,arg)=>p.evaluate('('+s+')('+JSON.stringify(arg??null)+')');
  const barrier=async n=>{await at(n=>{window.__biPhase=n},n);await w('n=>__biQA.coop.peer?.qaPhase>=n',n,55000);};
  const warp=(x,z)=>at(([x,z])=>__biQA.warp(x,z),[x,z]);
