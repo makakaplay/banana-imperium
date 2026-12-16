@@ -35,7 +35,7 @@ try {
   await route.fulfill({response:res,body:body.replace('r=t==="host"?s():o','r=t==="host"?(window.__biProbeRoom??s()):o').replace('q=!0,b.showGame(!0)','q=!0,window.__biQA=M.tests,b.showGame(!0)')});
  });
  const w=(s,arg=null,ms=33000)=>p.waitForFunction(s,arg,{timeout:ms,polling:50});
- const at=(s,arg)=>p.evaluate(s,arg);
+ const at=(s,arg)=>p.evaluate('('+s+')('+JSON.stringify(arg??null)+')');
  const barrier=async n=>{await at(n=>{window.__biPhase=n},n);await w('n=>__biQA.coop.peer?.qaPhase>=n',n,55000);};
  const warp=(x,z)=>at(([x,z])=>__biQA.warp(x,z),[x,z]);
  const sleep=ms=>p.waitForTimeout(ms);
@@ -94,7 +94,7 @@ try {
  console.log('PASS hugs and kisses appeared remotely, without requester confirmation');
  for(const [i,type,x,z] of [[0,'bike',-418.35,33.52],[1,'moto',-415,29.03],[2,'buggy',-412,34.5]]){
   const driver=i===1?!host:host;
-  await warp(driver?x:x-.61,driver?z:z-.45);await barrier(50+i*3);
+  await warp(driver?x:x-.61,driver?z:z-.45);await barrier(50+i*5);
   if(driver){
    assert.equal(await at('()=>__biQA.ride()'),true);
    await w('__biQA.coop.peer?.seat?.role==="passenger"');
@@ -103,14 +103,14 @@ try {
    assert.equal(await at('()=>__biQA.ride()'),true);
    assert.equal(await at('()=>__biQA.controller.mode'),'passenger');
   }
-  await barrier(51+i*3);
+  await barrier(51+i*5);
   const old=await at('()=>__biQA.controller.position.toArray()');
   if(driver){
    await at('()=>__biQA.controller.press("forward")');await sleep(600);
    await at('()=>__biQA.controller.release("forward")');
   }
   await w('p=>Math.hypot(__biQA.controller.position.x-p[0],__biQA.controller.position.z-p[2])>.25',old);
-  await sleep(350);await barrier(52+i*3);
+  await sleep(350);await barrier(52+i*5);
   if(!driver){
    assert.equal(await at('()=>__biQA.ride()'),true);
    await w('__biQA.controller.mode==="foot"');
@@ -118,7 +118,7 @@ try {
    await w('__biQA.coop.peer?.seat?.role!=="passenger"');
    assert.equal(await at('()=>__biQA.ride()'),true);
   }
-  await barrier(60+i);
+  await barrier(53+i*5);
  }
  console.log('PASS all three two-seat vehicles; driver and passenger across Internet');
  const home='jungle-lodge';
