@@ -1,4 +1,4 @@
-name: Banana Imperium - two-network co-op check
+name: Banana Imperium - full live co-op on two networks
 on:
   push:
     branches: [qa/internet-two-networks]
@@ -25,7 +25,7 @@ jobs:
       - run: npm install --no-audit --no-fund --no-save playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - id: test
-        run: node qa-online-browser.mjs host
+        run: node qa-online-game.mjs host
         env:
           ROOM: ${{ needs.room.outputs.code }}
   guest:
@@ -41,7 +41,7 @@ jobs:
       - run: npm install --no-audit --no-fund --no-save playwright@1.58.2
       - run: npx playwright install chromium
       - id: test
-        run: node qa-online-browser.mjs guest
+        run: node qa-online-game.mjs guest
         env:
           ROOM: ${{ needs.room.outputs.code }}
   verify:
@@ -53,4 +53,4 @@ jobs:
           A: ${{ needs.host.outputs.network }}
           B: ${{ needs.guest.outputs.network }}
         run: |
-          test -n "$A" && test -n "$B" && test "$A" != "$B" && echo "Confirmed: independent public IPv4 /24 prefixes, both browsers exchanged state."
+          test -n "$A" && test -n "$B" && test "$A" != "$B" && echo "Confirmed: independent public IPv4 /24 prefixes, both browsers completed the full gameplay checks."
