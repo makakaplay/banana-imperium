@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   room:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       code: ${{ steps.room.outputs.code }}
     steps:
@@ -14,7 +14,7 @@ jobs:
         run: node -e "console.log('code='+require('node:crypto').randomBytes(16).toString('hex'))" >> "$GITHUB_OUTPUT"
   host:
     needs: room
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     outputs:
       network: ${{ steps.test.outputs.network }}
@@ -30,7 +30,7 @@ jobs:
           ROOM: ${{ needs.room.outputs.code }}
   guest:
     needs: room
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 8
     outputs:
       network: ${{ steps.test.outputs.network }}
@@ -46,7 +46,7 @@ jobs:
           ROOM: ${{ needs.room.outputs.code }}
   verify:
     needs: [host, guest]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Confirm independent public IPv4 prefixes
         env:
