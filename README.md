@@ -1,6 +1,14 @@
-# Banana Imperium 2.8.1 · Roman Empire
+# Banana Imperium 2.9.0 · Together Forever
 
 Трёхмерная браузерная игра на Three.js. Вымышленная альтернативная античность.
+
+## Together Forever
+**[Играть в браузере](https://makakaplay.github.io/banana-imperium/)**.
+**H → Вместе**: пригласить напарника на парное действие, назначить свидание,
+выбрать подарок или открыть альбом. На телефоне подойдите друг к другу и
+нажмите **«Вместе»**. Клавиша меняется в настройках меню.
+
+[Руководство и откат](docs/TOGETHER-FOREVER.md) · [Результаты проверок](docs/results/TOGETHER-FOREVER-QA.md).
 
 ## Roman Empire
 **[Играть в браузере](https://makakaplay.github.io/banana-imperium/)**.

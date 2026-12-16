@@ -1,4 +1,8 @@
-# Banana Imperium — 2.8.0 Roman Empire
+# Banana Imperium — 2.9.0 Together Forever
+
+[Руководство](docs/TOGETHER-FOREVER.md) · [Проверки](docs/results/TOGETHER-FOREVER-QA.md).
+
+## 2.8.0 — Roman Empire
 
 Расширение города без смены движка. Новые поселения и помещения подгружаются
 по мере приближения или входа. Недвижимость использует редактор Sweet Home,
