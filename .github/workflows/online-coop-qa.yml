@@ -52,4 +52,5 @@ jobs:
         env:
           A: ${{ needs.host.outputs.network }}
           B: ${{ needs.guest.outputs.network }}
-        run: test -n "$A" && test -n "$B" && test "$A" != "$B" && echo "Confirmed: independent public IPv4 /24 prefixes, both browsers exchanged state."
+        run: |
+          test -n "$A" && test -n "$B" && test "$A" != "$B" && echo "Confirmed: independent public IPv4 /24 prefixes, both browsers exchanged state."
