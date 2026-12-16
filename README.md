@@ -1,6 +1,15 @@
-# Banana Imperium 2.5.1 · Comfort & Balance
+# Banana Imperium 2.6.0 · Banana Tycoon
 
 Трёхмерная браузерная игра на Three.js. Вымышленная альтернативная античность.
+
+## Banana Tycoon
+**[Играть в браузере](https://makakaplay.github.io/banana-imperium/?v=2.6.0)**.
+**T → Моя империя** открывает компанию, её капитал и статистику.
+В мире взаимодействуй с полем, производственным станком, погрузкой или кассой.
+Собирай урожай, перерабатывай его в товары, развози партии сам либо
+назначай экипаж и продавай продукцию в собственной лавке.
+
+[Руководство и откат](docs/BANANA-TYCOON.md) · [Результаты проверок](docs/results/BANANA-TYCOON-QA.md).
 
 ## Comfort & Balance
 **[Играть в браузере](https://makakaplay.github.io/banana-imperium/?v=2.5.1)**.
