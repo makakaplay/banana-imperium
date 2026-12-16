@@ -1,6 +1,15 @@
-# Banana Imperium 2.5.0 · Island Adventures
+# Banana Imperium 2.5.1 · Comfort & Balance
 
 Трёхмерная браузерная игра на Three.js. Вымышленная альтернативная античность.
+
+## Comfort & Balance
+**[Играть в браузере](https://makakaplay.github.io/banana-imperium/?v=2.5.1)**.
+На своём участке нажми **«Строить»**: выбери предмет, укажи место на 3D-сцене
+и подтверди. У остановленной лодки, на берегу или у причала можно **рыбачить
+прямо в игровом мире**, а в журнале смотреть улов. Дорогой транспорт теперь
+нужно купить; стартовая лодка остаётся доступна для первого рейса.
+
+[Управление, цены и откат](docs/COMFORT-AND-BALANCE.md) · [Результаты проверок](docs/results/COMFORT-AND-BALANCE-QA.md).
 
 ## Island Adventures
 **[Играть в браузере](https://makakaplay.github.io/banana-imperium/?v=2.5.0)**.
