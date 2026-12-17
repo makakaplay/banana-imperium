@@ -1,0 +1,26 @@
+.sheet[data-panel="together"]{width:min(980px,100%)}
+.together-head{padding:clamp(12px,3vw,25px);border:1px solid #bc9c66;border-radius:12px;background:linear-gradient(115deg,#183d36,#435744 61%,#886b4c);color:#fff3d4;box-shadow:inset 0 0 0 3px #ded0a628}
+.together-head h3{margin:4px 0;color:#ffefcd;font:600 clamp(24px,5vw,39px)/1.1 Georgia,serif}
+.sheet .together-head p{margin:0;color:#f2e6c6}.together-eyebrow{letter-spacing:.1em;font-size:.67rem;font-weight:720;color:#f5e2bd}
+.together-nav,.together-inline,.together-chat-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.together-nav{padding-bottom:8px;border-bottom:1px solid #c3ae80}
+.together-nav button,.together-inline button,.together-grid button,.together-chat-form button{min-height:44px;padding:7px 10px;overflow-wrap:normal}
+.together-title{font:650 clamp(20px,4vw,27px)/1.16 Georgia,serif;margin:12px 0 7px;color:#294939}
+.together-group{color:#684e37;margin:10px 0 4px}.together-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:7px;margin:6px 0 10px}
+.sheet .together-note{color:#45594d;line-height:1.45;margin:6px 0;font-size:.89rem}
+.together-preferences{margin-top:14px;border:1px solid #cfbe9a;background:#fff9e6;padding:10px 12px;border-radius:8px}
+.together-preferences summary{font-weight:700;color:#315547;cursor:pointer;min-height:30px}
+.together-key,.together-auto{display:flex;gap:8px;align-items:center;margin:8px 0;color:#345749;min-height:28px}
+.together-key select,.together-chat-form input{border:1px solid #a68f69;padding:8px;background:#fff9e9;border-radius:5px;color:#24483c}
+.together-chat-form input{flex:1 1 11rem;min-width:0}
+.together-chat-log{padding:5px 8px;max-height:232px;overflow:auto;background:#ede2c9;border-radius:8px}
+.together-chat-log>p:not(.together-note){background:#fff7e2;border-radius:6px;padding:8px;margin:5px 0;color:#294538;overflow-wrap:anywhere}
+.together-chat-log small{display:block;color:#70583b;font-weight:700}
+.together-chat-log>p.together-chat-mine{background:#e2ebcc}
+.together-notice:not([hidden]){position:absolute;z-index:24;top:max(env(safe-area-inset-top),8px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(94vw,480px);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:7px 9px;border-radius:11px;background:#112f29f5;color:#fff4d7;border:1px solid #cfb17b;box-shadow:0 6px 26px #0e231d59;pointer-events:auto;font:500 .84rem/1.3 system-ui,sans-serif}
+.together-notice button{min-height:37px;min-width:72px;border:1px solid #d5bc8a;border-radius:7px;padding:5px 9px;background:#f1d59d;color:#203b34;cursor:pointer;font:700 .8rem system-ui,sans-serif}
+.together-notice button+button{background:#284e40;color:#fff4d7}
+.together-notice[data-kind="play"],.together-notice[data-kind="wait"]{top:auto;bottom:calc(78px + env(safe-area-inset-bottom))}
+@media(max-width:710px){.together-notice:not([hidden]){top:max(88px,calc(env(safe-area-inset-top) + 71px));font-size:.77rem}.together-notice[data-kind="play"],.together-notice[data-kind="wait"]{top:auto;bottom:calc(138px + env(safe-area-inset-bottom))}}
+@media(max-width:480px){.together-nav{gap:4px}.together-nav button{flex:1 1 auto;padding:5px 8px;font-size:.76rem}.together-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,122px),1fr))}}
+.together-today{background:#fffae9;border:1px solid #d5c293;border-radius:8px;color:#294939;padding:9px 11px;margin:9px 0}
