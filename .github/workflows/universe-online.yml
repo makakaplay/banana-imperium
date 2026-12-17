@@ -1,0 +1,38 @@
+name: Banana Universe 3.0 public WebRTC smoke
+on:
+  push:
+    branches: [qa/universe-3.0-online]
+permissions:
+  contents: read
+jobs:
+  room:
+    runs-on: ubuntu-24.04
+    outputs:
+      code: ${{ steps.room.outputs.code }}
+    steps:
+      - id: room
+        run: node -e "console.log('code='+require('node:crypto').randomBytes(16).toString('hex'))" >> "$GITHUB_OUTPUT"
+  online:
+    needs: room
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, role: host}
+          - {os: windows-2022, role: guest}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-audit --no-fund --no-save playwright@1.58.2
+      - if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+      - if: runner.os == 'Windows'
+        run: npx playwright install chromium
+      - run: node qa-public-universe.mjs
+        env:
+          ROOM: ${{ needs.room.outputs.code }}
+          ROLE: ${{ matrix.role }}
