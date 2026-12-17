@@ -1,0 +1,17 @@
+name: Banana Universe 3.0 GitHub Pages verification
+on:
+  push:
+    branches: [qa/universe-3.0-pages]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-audit --no-fund --no-save playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node verify-universe-pages.mjs
