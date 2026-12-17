@@ -209,4 +209,3 @@ if __name__=='__main__':
     target=Path(sys.argv[2] if len(sys.argv)>2 else 'public/assets/macaque-universe.glb')
     target.write_bytes(sculpt(source))
     print(target,target.stat().st_size)
-
