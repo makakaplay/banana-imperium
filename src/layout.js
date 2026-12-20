@@ -150,6 +150,7 @@ export function createLayout(host,commands){
   const menuInner=e('div','menu-inner',undefined,menu);
   crest(menuInner);wordmark(menuInner);
   e('p','edition','NOVARIUS',menuInner);
+  e('p','nova-subtitle','The Future of Banana Civilization.',menuInner);
   const menuButtons=e('div','menu-actions',undefined,menuInner);
   const button=(label,fn,parent=menuButtons,cl='')=>{
     const b=e('button',cl,label,parent);
@@ -206,6 +207,8 @@ export function createLayout(host,commands){
   const build=e('button','comfort-build-hud','Строить',hud);
   build.hidden=true;build.type='button';build.onclick=()=>commands.build?.();
   const duoFx=e('div','bi-duo-fx',undefined,hud);duoFx.setAttribute('aria-hidden','true');
+  const link=button('NovaLink',()=>commands.open('nova'),hud,'nova-open');
+  link.setAttribute('aria-keyshortcuts','N');
   const shortcuts=new Map();
   const controls=e('div','hud-buttons',undefined,hud);
   const options=[['I','Инвентарь','inventory'],['M','Карта','map'],['J','Журнал','journal'],['K','Гардероб','wardrobe'],['B','Наш дом','home'],['T','Моя империя','tycoon'],['G','События мира','living'],['Esc','Меню','pause']];

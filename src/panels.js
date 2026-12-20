@@ -224,6 +224,7 @@ export function renderPanel(id,b,k,api,data={}){
   k.button('Настройки',()=>api.open('settings'),a,'secondary');
   h('Путешествие');
   const links=actions();links.classList.add('pause-links');
+  k.button('NovaLink',()=>api.open('nova'),links,'secondary');
   for(const [key,name] of [['inventory','Инвентарь'],['map','Карта'],['journal','Журнал'],['adventure','Журнал исследователя'],['home','Наш дом'],
    ['together','Вместе'],['tycoon','Моя империя'],['living','События мира'],['roman','Римская империя'],['wardrobe','Гардероб']]){
    const btn=k.button(name,()=>api.open(key),links,'secondary');
@@ -235,7 +236,7 @@ export function renderPanel(id,b,k,api,data={}){
   return;
  }
  if(id==='load'){savedWorldsUI(b,k,api,data);return;}
- if(id==='map'){mapUI(b,k,api,data);return;}
+ if(id==='map'){k.button('NOVARIUS · морской путь',()=>api.open('nova',{tab:'map'}),b,'secondary');mapUI(b,k,api,data);return;}
  if(id==='journal'){
   const explorer=actions();
   k.button('Журнал исследователя',()=>api.open('adventure'),explorer,'gold-button');

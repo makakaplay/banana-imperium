@@ -1,3 +1,4 @@
+import './nova/link.css';
 import {createLayout,fmt} from './layout.js';
 import {createCoopSave,createWorldLibrary,isCampaign} from './save.js';
 import {normalizeBindings} from './universe-input.js';
@@ -46,9 +47,11 @@ function option(k,v){
  if(changed&&openPanel?.id==='settings')open('settings');
 }
 async function panelModule(){return import('./panels.js');}
-const panelNames={together:'Вместе',roman:'Римская империя',romanVenue:'Городское заведение',living:'События мира',tycoon:'Моя империя',adventure:'Журнал исследователя',home:'Наш дом',duo:'Действия вдвоём',coop:'Кооператив · на двоих',wardrobe:'Гардероб',settings:'Настройки',about:'О Banana Imperium',pause:'Пауза',load:'Сохранённые миры',map:'Карта мира',journal:'Журнал экспедиции',inventory:'Сумка',guide:'Перевозчик Капо',dock:'Порт и корабль',warehouse:'Склад',merchant:'Торговля',farm:'Плантация',palace:'Императорский двор'};
+const panelNames={nova:'NovaLink',together:'Вместе',roman:'Римская империя',romanVenue:'Городское заведение',living:'События мира',tycoon:'Моя империя',adventure:'Журнал исследователя',home:'Наш дом',duo:'Действия вдвоём',coop:'Кооператив · на двоих',wardrobe:'Гардероб',settings:'Настройки',about:'О Banana Imperium',pause:'Пауза',load:'Сохранённые миры',map:'Карта мира',journal:'Журнал экспедиции',inventory:'Сумка',guide:'Перевозчик Капо',dock:'Порт и корабль',warehouse:'Склад',merchant:'Торговля',farm:'Плантация',palace:'Императорский двор'};
 async function open(id,data={}){
  if(id==='duo')id='together';
+ if(id==='map'&&app?.panelAPI?.nova.active&&!data.legacy){id='nova';data={tab:'map'};}
+ if(app?.panelAPI?.nova&&id!=='nova')app.panelAPI.nova.preview=null;
  openPanel={id,data};app?.setPaused(true);
  if(active&&app?.panelAPI)app.panelAPI._current={id,data};
  if((!app||!active)&&!['settings','about','load','wardrobe','coop'].includes(id))return;
@@ -66,6 +69,11 @@ async function open(id,data={}){
    if(openPanel?.id!==id||openPanel.data!==data||!app?.panelAPI?.together)return;
    ui.panel(panelNames[id],(b,k)=>renderTogetherPanel(b,k,app.panelAPI.together,data));
    return;
+  }
+  if(id==='nova'){
+   const {renderLink}=await import('./nova/link.js');
+   if(openPanel?.id!==id||openPanel.data!==data||!app?.panelAPI)return;
+   ui.panel(panelNames[id],(b,k)=>renderLink(b,k,app.panelAPI,data));return;
   }
   if(id==='roman'){
    const {renderRomanPanel}=await import('./roman-panel.js');
@@ -145,7 +153,7 @@ const renameWorld=(id,name)=>{worldLibrary.rename('normal',id,name);open('load')
 const removeWorld=id=>{worldLibrary.remove('normal',id);open('load');};
 const saveRecoveries=()=>worldLibrary.recoveries('normal');
 const recoverWorld=id=>{worldLibrary.recover('normal',id);ui.resume.disabled=!hasSave();open('load');};
-function close(){openPanel=null;ui.hidePanel();if(active){app?.setPaused(false);ui.canvas.focus({preventScroll:true});}}
+function close(){if(app?.panelAPI?.nova)app.panelAPI.nova.preview=null;openPanel=null;ui.hidePanel();if(active){app?.setPaused(false);ui.canvas.focus({preventScroll:true});}}
 async function startRoom(role,code,resumeWorld=false){
  const {connectCoop,newRoomCode}=await import('./coop-net.js');
  const hosting=role==='host';
@@ -194,7 +202,7 @@ async function start(mode,wantsSave,coop=null,newName){
  }catch(e){active=false;ui.showGame(false);console.error('Запуск Banana Imperium',e);ui.notify(e?.userFacing?e.message:'Не удалось запустить 3D. Проверь поддержку WebGL 2, подключение и повтори запуск.');}
  finally{loading=false;ui.setLoading?.(false);}
 }
-window.addEventListener('keydown',ev=>{if(ev.code==='Escape'&&ev.target?.matches?.('input.cb-search'))return;if(active&&!openPanel&&ev.code==='KeyU'&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();open('roman');return;}if(active&&!openPanel&&ev.code==='KeyG'&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();open('living',{tab:ev.shiftKey?'nature':'events'});return;}if(active&&!openPanel&&ev.code==='KeyT'&&!ev.repeat&&!ev.target?.closest?.('input,textarea,select,[contenteditable=true]')){ev.preventDefault();open('tycoon');return;}if(active&&!openPanel&&ev.code==='KeyB'&&!ev.repeat){ev.preventDefault();open('home');return;}if(active&&!openPanel&&app?.onPhotoKey?.(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}if(active&&!openPanel&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&ev.code===app?.togetherKey?.()&&!ev.target?.closest?.('input,textarea,select,[contenteditable=true]')){ev.preventDefault();open('together');return;}if(active&&!openPanel&&ev.code==='Escape'&&app?.stopTogether?.()){ev.preventDefault();ev.stopImmediatePropagation();return;}if(ev.code==='Escape'&&openPanel){ev.preventDefault();ev.stopImmediatePropagation();close();}},true);
+window.addEventListener('keydown',ev=>{if(ev.code==='Escape'&&ev.target?.matches?.('input.cb-search'))return;if(active&&!openPanel&&ev.code==='KeyN'&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();open('nova');return;}if(active&&!openPanel&&ev.code==='KeyU'&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();open('roman');return;}if(active&&!openPanel&&ev.code==='KeyG'&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();open('living',{tab:ev.shiftKey?'nature':'events'});return;}if(active&&!openPanel&&ev.code==='KeyT'&&!ev.repeat&&!ev.target?.closest?.('input,textarea,select,[contenteditable=true]')){ev.preventDefault();open('tycoon');return;}if(active&&!openPanel&&ev.code==='KeyB'&&!ev.repeat){ev.preventDefault();open('home');return;}if(active&&!openPanel&&app?.onPhotoKey?.(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}if(active&&!openPanel&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&ev.code===app?.togetherKey?.()&&!ev.target?.closest?.('input,textarea,select,[contenteditable=true]')){ev.preventDefault();open('together');return;}if(active&&!openPanel&&ev.code==='Escape'&&app?.stopTogether?.()){ev.preventDefault();ev.stopImmediatePropagation();return;}if(ev.code==='Escape'&&openPanel){ev.preventDefault();ev.stopImmediatePropagation();close();}},true);
 if(query.get('mode')==='survey'||query.get('mode')==='normal')start(query.get('mode'),true);
 
 if(/^[0-9a-f]{32}$/.test(invite))open('coop');

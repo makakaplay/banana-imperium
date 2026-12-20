@@ -56,6 +56,7 @@ import {disposeRenderResources} from './render-resources.js';
 import {bindContextRecovery,frameStep} from './universe-viewport.js';
 import {createMiniMap} from './universe-map.js';
 import './universe-map.css';
+import {createNovarius} from './nova/runtime.js';
 import {commitChange} from './universe-commit.js';
 const TAU=Math.PI*2;
 const step=(a,b,t)=>a+(b-a)*t;
@@ -74,7 +75,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
  const guest=coop?.role==='guest';
  if(mode==='normal'&&saveStore.warning)ui.notify(saveStore.warning);
  const cooperative=!!coop&&coop.teamVersion===1;
- let liveTycoon=null,living=null,roman=null,together=null,cameraMode=null;
+ let nova=null,liveTycoon=null,living=null,roman=null,together=null,cameraMode=null;
  let togetherPrefs=readTogetherPrefs(storage),togetherNotice=null,togetherVenues=null,togetherLoading=false,togetherRetry=0,lastTogetherCue=null,calendarCheck=0;
  const datesShown=new Set();
  const companyOrgs=()=>Object.values(liveTycoon?.state?.orgs??{});
@@ -126,7 +127,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
  let location=islandAt(playerPos.x,playerPos.z,17)?.id??(playerPos.x>95?'rome':'jungle');
  const initialRoom=romanVenues.romanRoomAt(playerPos.x,playerPos.z);
  let initialInterior,avatar;
- try{[initialInterior,avatar]=await Promise.all([world.ensure(initialRoom?'room:'+initialRoom:location),createAvatar()]);}
+ try{[initialInterior,avatar]=await Promise.all([playerPos.z< -500?null:world.ensure(initialRoom?'room:'+initialRoom:location),createAvatar()]);}
  catch(error){world.dispose();finish.dispose();homes.dispose();sweetScene.dispose();sea.dispose?.();disposeRenderResources(scene);renderer.dispose();throw error;}
  world.setRomanPositions(playerPos,null);
  avatar.group.rotation.order='YXZ';scene.add(avatar.group);
@@ -381,7 +382,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
     packet.comfortLock=buildLocks.other('guest');
    }
    Object.assign(packet,adventure.extra(),tycoon.extra());
-   Object.assign(packet,sweet.extra(),living.extra(),roman.extra(),together.extra());if(!guest)packet.homeVersion=1;
+   Object.assign(packet,nova.extra(),sweet.extra(),living.extra(),roman.extra(),together.extra());if(!guest)packet.homeVersion=1;
    if(!guest&&coop.campaign)packet.campaign=coop.campaign;
    if(team){Object.assign(packet,team.packet);if(!guest){packet.teamVersion=1;packet.teamRevision=teamRevision;packet.teamReserve=!!flags.coopReserve;}
     else if(aboard&&piloting()&&!paused)packet.helmInput={f:controller.input.forward,r:controller.input.right};}
@@ -807,7 +808,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
     world.height(driver.x,driver.z)>.15&&!world.solid(driver.x,driver.z,.48)){
    (outing.garage.parked??={})[seat.slot]=[driver.x,driver.z,driver.yaw];
   }
-  return {comfort:1,...(mode==='normal'&&isCampaign(albumScope)?{albumScope}:{}),player:controller.position.toArray(),boat:{x:boat.x,z:boat.z,yaw:boat.yaw,speed:boat.speed,aboard,vessel:boat.vessel,departure:boat.departure},yaw:controller.yaw,flags,treasures:[...treasures],economy:ec.snapshot(),...(!guest?{sweet:sweet.state,adventure:outing,tycoon:tycoon.snapshot(),...(mode==='survey'?{}:{living:living.snapshot(),roman:roman.snapshot(),together:together.snapshot()})}:{})};
+  return {comfort:1,...(mode==='normal'&&isCampaign(albumScope)?{albumScope}:{}),player:controller.position.toArray(),boat:{x:boat.x,z:boat.z,yaw:boat.yaw,speed:boat.speed,aboard,vessel:boat.vessel,departure:boat.departure},yaw:controller.yaw,flags,treasures:[...treasures],economy:ec.snapshot(),...(!guest?{...(nova?{nova:nova.sync.snapshot()}:{}),sweet:sweet.state,adventure:outing,tycoon:tycoon.snapshot(),...(mode==='survey'?{}:{living:living.snapshot(),roman:roman.snapshot(),together:together.snapshot()})}:{})};
  }
  function save(user=false){
   if(coop&&!coop.campaign){if(user)ui.notify('В этой комнате сохранение недоступно. Ведущему нужно обновить игру.');return false;}
@@ -826,7 +827,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
  function currentPort(){return getPort(controller.position.x,controller.position.z,23);}
  function boatNear(){return Math.hypot(controller.position.x-boat.x,controller.position.z-boat.z)<24;}
  function board(){
-  if(aboard)return;
+  if(aboard||nova?.person.mode)return;
   if(vehicleBusy(boat.vessel)){ui.notify(occupiedReason);return;}
   if(!boatNear()){ui.notify('Судно не у причала.');return;}
   if(guest&&!hostBoat()){ui.notify('Судно ещё не загрузилось. Подожди немного.');return;}
@@ -887,6 +888,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   boat.aboard=false;boat.speed=0;helm=null;
   if(d){boat.x=d.shipX;boat.z=d.shipZ??0;boat.yaw=d.yaw;}
   if(aboard){aboard=false;controller.mode='foot';safePosition(ground.x,ground.z);}
+  if(d?.shipZ)controller.yaw=Math.PI;
   if(d)controller.snapCamera?.(d.shipZ?Math.PI:d.id==='rome'?Math.PI/2:-Math.PI/2,.22,6);
   if(d?.id==='rome')flags.land=true;
   if(d?.id==='jungle'&&flags.land&&ec.state.stats.manualSales>0)flags.return=true;
@@ -907,6 +909,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   if(op==='adventure')return blockedGarage(args[0],args[1])??adventure.apply(args[0],args[1],'guest',p);
   if(op==='tycoon')return tycoon.apply(args[0],args[1],'guest',commandId);
   if(op==='living')return living.apply(args[0],args[1],'guest',commandId);
+  if(op==='nova')return nova.sync.apply(args[0],args[1],'guest',commandId);
   if(op==='roman')return roman.apply(args[0],args[1],'guest',commandId);
   if(op==='together')return together.apply(args[0],args[1],'guest',commandId);
   const transaction=operation=>{
@@ -951,7 +954,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
  function targetSet(p){target=p;ui.notify('Цель: '+p.name);}
  function gotoMark(id){const p=LANDMARKS.concat(sweetLandmarks,companyLandmarks).find(o=>o.id===id);if(p)targetSet(p);closeUI();}
  function tele(p){
-  if(mode!=='survey')return;
+  if(mode!=='survey'||p.z< -500||nova.active)return;
   if(landPassenger)leaveLandPassenger('');
   aboard=false;boat.aboard=false;controller.mode='foot';
   const po=getPort(p.x,p.z,2);
@@ -984,6 +987,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
    if(activity?.op?.startsWith('hippo')||activity?.kind==='race'){romanActivities.interact(activity);return;}
    ride();return;
   }
+  if(nova.interact())return;
   const pos=controller.position, near=interactionAt(pos);
   if(!near){ui.notify('Подойди ближе к объекту.');return;}
   if(near.kind==='adventure'){adventureField.interact(near.hit);return;}
@@ -1067,16 +1071,17 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
  function display(clock){
   const pos=controller.position, q=quests.list(ec.state,flags).find(r=>r.current);
   const x=pos.x,z=pos.z;const island=ISLAND_ROUTES.find(p=>Math.hypot((p.x-x)/p.rx,(p.z-z)/p.rz)<1.17);
-  const loc=regionName(pos)??homes.inside(pos)?.name??island?.name??(x< -133?'Великие джунгли':x>124?'Римская империя':aboard?'Открытое море':'Острова');
+  const loc=nova.place()??regionName(pos)??homes.inside(pos)?.name??island?.name??(x< -133?'Великие джунгли':x>124?'Римская империя':aboard?'Открытое море':'Острова');
   const hour=Math.floor(clock*24)%24,min=Math.floor(clock*1440)%60;
   const d=aboard?getPort(boat.x,boat.z,24):null;
   let prompt=aboard?(aboardAdventure()?.label??(d?'Пришвартоваться · '+d.name:(sea.findLanding?.(boat,9)?'Высадиться':shipAnimal()?.label??'')))
    :free?'':landPassenger?'Выйти с пассажирского места · E / V':transport.mounted?(romanActivities?.nearest(pos)?.label??transport.near(pos)):interactionAt(pos)?.label??'';
   if(romanDrive)prompt=romanDrive.stage==='arrived'?'Выйти на остановке':'';
+  if(!aboard&&!free&&!landPassenger&&!transport.mounted)prompt=nova.prompt()??prompt;
   if(duo?.busy)prompt='';
   const other=HARBORS[target?.id]??(boat.departure==='rome'?HARBORS.jungle:boat.departure==='jungle'?HARBORS.rome:Math.sin(boat.yaw)>=0?HARBORS.rome:HARBORS.jungle);
   if(target&&Math.hypot(target.x-x,target.z-z)<6)target=null;
-  const next=target??LANDMARKS.find(o=>o.id===q?.target);
+  const next=nova.goal??target??(nova.active?null:LANDMARKS.find(o=>o.id===q?.target));
   const distance=next?Math.round(Math.hypot(next.x-x,next.z-z)):0;
   let marker=null;
   if(next&&distance>5&&distance<340&&!free) {
@@ -1086,11 +1091,11 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
    }
   }
   miniMap.update({x,z,yaw:controller.yaw,goal:next,partner:coop?.peer,show:settings.miniMap===true&&!free&&!paused});
-  ui.display({build:!!availablePlot(),place:loc,weatherLabel:climate?.label,time:`${String(hour).padStart(2,'0')}:${String(min).padStart(2,'0')}${mode==='survey'?' · ОСМОТР':''}`,quest:mode==='survey'?'Свободный осмотр мира':q?.title??'Свободная торговля',money:ec.state.money,personalMoney:coop?sweet.state.life.purse[tyRole]??0:undefined,count:ec.count('bag'),capacity:ec.capacity('bag'),prompt,
+  ui.display({build:!!availablePlot(),place:loc,weatherLabel:climate?.label,time:`${String(hour).padStart(2,'0')}:${String(min).padStart(2,'0')}${mode==='survey'?' · ОСМОТР':''}`,quest:mode==='survey'?'Свободный осмотр мира':nova.active?'NOVARIUS · N':q?.title??'Свободная торговля',money:ec.state.money,personalMoney:coop?sweet.state.life.purse[tyRole]??0:undefined,count:ec.count('bag'),capacity:ec.capacity('bag'),prompt,
    marker, canLeapOff:!!swimExitPoint(),air:controller.state.air, maxAir:controller.maxAir, diving:controller.state.diving, canDive:controller.state.swimming&&world.height(x,z)<-1.55, recoveringAir:controller.state.recoveringAir, bearing:next&&!free&&distance>5?controller.cameraYaw-Math.atan2(next.x-x,next.z-z):null,heading:next?`◆ ${next.name.toUpperCase()}  ·  ${distance} м`:'',
-   ship:aboard?`${cooperative?(piloting()?'Штурвал у тебя · F передать · ':'Пассажир · F взять штурвал · '):''}${fmt(Math.abs(boat.speed)*1.944)} уз. · трюм ${ec.count('cargo')+freightQuantity(companyOrgs(),boat.vessel)}/${ec.capacity('cargo')} · ${other.name} ${Math.round(Math.hypot(other.x-x,other.z-z))} м`:
+   ship:nova.status()||(aboard?`${cooperative?(piloting()?'Штурвал у тебя · F передать · ':'Пассажир · F взять штурвал · '):''}${fmt(Math.abs(boat.speed)*1.944)} уз. · трюм ${ec.count('cargo')+freightQuantity(companyOrgs(),boat.vessel)}/${ec.capacity('cargo')} · ${other.name} ${Math.round(Math.hypot(other.x-x,other.z-z))} м`:
     landPassenger?'Пассажир · '+landRideName(landPassenger.type)+' · '+fmt(landPassenger.motion.speed*3.6)+' км/ч':
-    transport.mounted?'Водитель · '+landRideName(transport.id)+' · '+fmt(controller.state.speed*3.6)+' км/ч':handParcel()?(TYCOON_GOODS[handParcel().good]?.name??'Партия')+' · '+handParcel().amount+' шт.':''});
+    transport.mounted?'Водитель · '+landRideName(transport.id)+' · '+fmt(controller.state.speed*3.6)+' км/ч':handParcel()?(TYCOON_GOODS[handParcel().good]?.name??'Партия')+' · '+handParcel().amount+' шт.':'' )});
  }
  function loop(now){
   if(!running)return;frame=requestAnimationFrame(loop);
@@ -1106,7 +1111,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
    if(lastPeer?.tfSession&&coop.peer?.tfSession&&lastPeer.tfSession!==coop.peer.tfSession){
     duo?.cancel?.();team?.disconnect?.();
    }
-   lastPeer=coop.peer;if(!lastPeer)team?.disconnect?.();partner?.receive(lastPeer);sweet.receive(lastPeer);adventure.receive(lastPeer);tycoon.receive(lastPeer);living.receive(lastPeer);roman.receive(lastPeer);together.receive(lastPeer);
+   lastPeer=coop.peer;if(!lastPeer)team?.disconnect?.();partner?.receive(lastPeer);sweet.receive(lastPeer);adventure.receive(lastPeer);tycoon.receive(lastPeer);living.receive(lastPeer);roman.receive(lastPeer);together.receive(lastPeer);nova.receive(lastPeer);
    if(guest)remoteBuildFocus=safeFocus(lastPeer?.comfortLock);
    else buildLocks.update('guest',lastPeer?.comfortFocus,at=>canFocus(at,lastPeer));
    if(guest&&lastSweetRevision!==sweet.revision){
@@ -1128,7 +1133,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
     }
     if(!guest&&r?.ok){teamRevision++;if(['farm','dock','warehouse','merchant','inventory'].includes(openShared?.id))open(openShared.id,openShared.data);}
     if(!guest&&!lastPeer.aboard&&helm==='guest'){helm=aboard&&mayPilot('host')?'host':null;boat.speed=0;}
-    const direction=lastPeer.x>95?'rome':lastPeer.x< -135?'jungle':null;
+    const direction=lastPeer.z< -500?null:lastPeer.x>95?'rome':lastPeer.x< -135?'jungle':null;
     if(!guest)world.setCompanionRegion(direction);
    }else if(team&&!guest){world.setCompanionRegion(null);if(helm==='guest'){helm=aboard&&mayPilot('host')?'host':null;boat.speed=0;}}
    if(guest&&bound(lastPeer?.clock?.seconds,0,1e9)){remoteClock=lastPeer.clock;remoteClockAt=performance.now();}
@@ -1159,7 +1164,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   if(!paused||cooperative&&!guest&&coop.peer){ec.tick(logical);animationTime=ec.state.time??(animationTime+logical);}
   living.step(logical);roman.step(logical);together.step(logical);
   if(roman.ready&&(romanFirst||romanRoom!==(roman.state.venues?.rooms?.[tyRole]??null)))changeRomanRoom();
-  controlsRomanTransit();applyRomanOutfit();
+  controlsRomanTransit();applyRomanOutfit();nova.step(dt,paused);
   world.setRomanPositions(pos,coop?.peer);
   rainAtHome();
   if(!paused||cooperative&&!guest&&coop.peer||panelAPI._current?.id==='tycoon')tycoon.step(logical);
@@ -1196,9 +1201,10 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
    if(!aboard&&Math.hypot(pos.x-START.x,pos.z-START.z)>3)flags.move=true;
    if(controller.consume('interact'))interact();
    if(controller.consume('wardrobe'))wrappedOpen('wardrobe');
-   if(controller.consume('vehicle')){if(!ride())ui.notify('Подойди к транспорту или в ближайший салон.');}
+   if(controller.consume('vehicle')){if(nova.active)wrappedOpen('nova',{tab:'vehicles'});else if(!ride())ui.notify('Подойди к транспорту или в ближайший салон.');}
    if(controller.consume('special')){
-    if(ride()){}
+    if(nova.active)wrappedOpen('nova',{tab:'place'});
+    else if(ride()){}
     else if(mode==='survey')panelAPI.toggleFree();
     else if(aboard){if(cooperative)helmToggle();else dock();}
     else if(currentPort()?.shipZ)wrappedOpen('nova',{tab:'place'});
@@ -1291,21 +1297,27 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   tycoonWorld?.frame(dt,animationTime);
   tycoonTraffic.draw(dt,pos,companyOrgs());
   diveView.frame(camera,animationTime,daylight,sun,hemi,pos,controller.state.diving,perf.limits.particles>0,meshQuality());
+  nova.post(dt,paused,clock,visual.wetness,daylight);
   if(!buildingPanel(panelAPI._current)){finish.render(scene,camera,pos.x);renderCount++;}
  }
- panelAPI={ec,mode,settings,boat,connection:coop,coopRole:coop?.role,cooperative,helmToggle,canChangeShip:()=>boatNear()&&(!cooperative||!aboard&&!coop?.peer?.aboard&&!(guest?hostBoat()?.helm:helm)),get helm(){return guest?hostBoat()?.helm:helm;},get reserve(){return guest?coop?.peer?.teamReserve:flags.coopReserve;},recover:()=>guest?team?.request('recover'):drainReserve(localEconomy,flags),mapData:{LAND,LANDMARKS:LANDMARKS.concat(sweetLandmarks,companyLandmarks,cityMarks),landSample,HARBORS,RACES,ADVENTURE_POINTS,islands:ISLAND_ROUTES,parking:LAND_PARKING},adventure:adventureAPI,tycoon:tycoonAPI,living:livingAPI,roman:romanAPI,together:togetherAPI,get player(){return controller.position;},get riding(){return transport.mounted||!!landPassenger;},get passenger(){return !!landPassenger;},get companion(){
+ nova=createNovarius({scene,world,camera,controller,avatar,partner,guest,coop,team,ui,sea,settings,raw,time:activeTime,boat,
+  open:data=>wrappedOpen('nova',data),close:closeUI,notify:ui.notify,mark:p=>{targetSet(p);closeUI();},aboard:()=>aboard,
+  board,boatNear,free:()=>free,tab:()=>panelAPI?._current?.id==='nova'?panelAPI._current.data:null,
+  save:()=>!coop||coop.campaign?save():true,send:sendState,changed:()=>{if(team&&!guest)teamRevision++;},
+  fishCount:()=>Object.values(adventure.state.fish??{}).reduce((n,f)=>n+f.count,0),context:role=>tyContext(role)});
+ panelAPI={nova,ec,mode,settings,boat,connection:coop,coopRole:coop?.role,cooperative,helmToggle,canChangeShip:()=>boatNear()&&(!cooperative||!aboard&&!coop?.peer?.aboard&&!(guest?hostBoat()?.helm:helm)),get helm(){return guest?hostBoat()?.helm:helm;},get reserve(){return guest?coop?.peer?.teamReserve:flags.coopReserve;},recover:()=>guest?team?.request('recover'):drainReserve(localEconomy,flags),mapData:{LAND,LANDMARKS:LANDMARKS.concat(sweetLandmarks,companyLandmarks,cityMarks),landSample,HARBORS,RACES,ADVENTURE_POINTS,islands:ISLAND_ROUTES,parking:LAND_PARKING},adventure:adventureAPI,tycoon:tycoonAPI,living:livingAPI,roman:romanAPI,together:togetherAPI,get player(){return controller.position;},get riding(){return transport.mounted||!!landPassenger;},get passenger(){return !!landPassenger;},get companion(){
   const p=coop?.peer;
   if(!p||!bound(p.x,-940,940)||!bound(p.z,-1750,550))return null;
   return {x:p.x,z:p.z,...normalizeProfile(p.profile)};
  },doGesture,recoverPosition:()=>{
-  if(aboard||landPassenger||transport.mounted||romanDrive||duo?.busy||free||!controller.recoverPosition()){
+  if(aboard||landPassenger||transport.mounted||nova.person.mode||romanDrive||duo?.busy||free||!controller.recoverPosition()){
    ui.notify('Возврат доступен, если персонаж застрял на суше.');return false;
   }
   closeUI();controller.snapCamera?.();save();ui.notify('Персонаж вернулся на безопасную поверхность.');return true;
  },lastSavedAt:()=>coopSaves?.lastSavedAt||saveStore.lastSavedAt||0,_current:null,apply,close:closeUI,open:wrappedOpen,save,hasSave,resume:()=>window.location.reload(),menu:toMenu,interact,boatNear,board,rankName:n=>{const r=RANKS?.[n];return typeof r==='string'?r:r?.name??`Торговый ранг ${n}`;},questList:()=>quests.list(ec.state,flags),achievements:()=>quests.awards(ec.state,flags),setOption:option,setDestination:targetSet,gotoMark,teleport:tele,
   toggleFree(){if(mode!=='survey')return;if(landPassenger)leaveLandPassenger('');free=!free;controller.setFreeCamera?.(free);closeUI();ui.notify(free?('Свободная камера. Нажми '+(settings.bindings?.special??'KeyF').replace(/^(?:Key|Digit)/,'')+' для возврата.'):'Камера персонажа.');}};
  cameraMode=createSweetPhoto({ui,storage,renderer,camera,getTarget:()=>controller.position,getPeer:()=>coop?.peer,
-  worldId:()=>albumScope,place:()=>regionName(controller.position)??(location==='rome'?'Рим':location==='jungle'?'Джунгли':'Острова'),render:()=>finish.render(scene,camera,controller.position.x),
+  worldId:()=>albumScope,place:()=>nova.place()??regionName(controller.position)??(location==='rome'?'Рим':location==='jungle'?'Джунгли':'Острова'),render:()=>finish.render(scene,camera,controller.position.x),
   onMode:on=>{if(on)closeUI();free=on;controller.setFreeCamera?.(on);},
   onCapture:()=>{
    if(mode!=='survey')runTogether('home.photo',[],false);
@@ -1350,12 +1362,12 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
  const unlock=()=>gameFx?.unlock?.(); window.addEventListener('pointerdown',unlock,{once:true,capture:true});window.addEventListener('keydown',unlock,{once:true,capture:true});
  function stop(){
   running=false;cancelAnimationFrame(frame);ro.disconnect();unbindContext();gpuNotice?.remove();miniMap.dispose();window.removeEventListener('pagehide',pagehide);document.removeEventListener('visibilitychange',backgroundSave);window.removeEventListener('pointerdown',unlock,true);window.removeEventListener('keydown',unlock,true);
-  cameraMode.close();cameraMode.album.close?.();ui.photo?.replaceChildren();duo?.dispose?.();togetherNotice?.dispose();togetherVenues?.dispose();sweetScene.dispose();coop?.session.close();ui.setCrew?.(null);ui.setDuo?.(false);homes.dispose();partner?.dispose();wardrobe.dispose();transport.dispose();
+  nova?.dispose();cameraMode.close();cameraMode.album.close?.();ui.photo?.replaceChildren();duo?.dispose?.();togetherNotice?.dispose();togetherVenues?.dispose();sweetScene.dispose();coop?.session.close();ui.setCrew?.(null);ui.setDuo?.(false);homes.dispose();partner?.dispose();wardrobe.dispose();transport.dispose();
   controller.dispose?.();avatar.dispose?.();illumination?.dispose?.();gameFx?.dispose?.();people?.dispose?.();perf?.dispose?.();
   fauna?.dispose();town?.dispose();romanActivities?.dispose();romanTraffic?.dispose();tycoonWorld?.dispose();tycoonTraffic.dispose();adventureField.dispose();diveView.dispose();actionFX.dispose();finish.dispose();sea.dispose?.();world.dispose();sun.shadow.dispose();disposeRenderResources(scene);renderer.dispose();
  }
  const hasSaveLease=!!(coop?.campaign&&coopSaves.claim(coop.role,coop.campaign,coop.writer));
  tycoon.resume?.();if(mode!=='survey'){living.resume?.();roman.resume?.();together.resume?.();}
  frame=requestAnimationFrame(loop);
- return {startBuild, onPhotoKey:cameraMode.key,warning:coop?.warning||(coop?.campaign&&!hasSaveLease?'Браузер заблокировал сохранение мира.':saveStore.warning),room:coop?.room,canDuo:()=>!!duo?.possible('hug'),togetherKey:()=>togetherPrefs.key,stopTogether:()=>!!duo?.cancel?.(),setProfile,stop,interact,setPaused,applySettings,save,panelAPI,...((import.meta.env.DEV||import.meta.env.VITE_QA==='1')?{tests:{together,togetherAPI,roman,romanAPI,get romanDrive(){return romanDrive;},get romanActivities(){return romanActivities;},living,livingAPI,get fauna(){return fauna;},get town(){return town;},tycoon,tycoonAPI,get tycoonWorld(){return tycoonWorld;},adventure,adventureAPI,adventureField,world,avatar,homes,sweet:panelAPI.sweet,sweetScene,duo,bedAt,wake,controller,boat,transport,partner,coop,ride,ec,team,helmToggle,piloting,flags,scene,camera,renderer,perf,advance(sec){ec.tick(sec);},testSail(sec,steer=0,throttle=1){if(!aboard)return;for(let i=0;i<Math.floor(sec*60);i++)sea.stepBoat(1/60,boat,{forward:throttle,right:steer});},pause:setPaused,after(ms=110){return new Promise(r=>setTimeout(r,ms));},warp(x,z){safePosition(x,z);world.update(x,z,0,ec.state.time);},isAboard:()=>aboard,interact,board,dock,open:wrappedOpen,close:closeUI,save,romanRoom:currentVenue,stats:()=>({frames:renderCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,location,active:running,flora:!!fauna,town:!!town})}}:{})};
+ return {startBuild, onPhotoKey:cameraMode.key,warning:coop?.warning||(coop?.campaign&&!hasSaveLease?'Браузер заблокировал сохранение мира.':saveStore.warning),room:coop?.room,canDuo:()=>!!duo?.possible('hug'),togetherKey:()=>togetherPrefs.key,stopTogether:()=>!!duo?.cancel?.(),setProfile,stop,interact,setPaused,applySettings,save,panelAPI,...((import.meta.env.DEV||import.meta.env.VITE_QA==='1')?{tests:{nova,together,togetherAPI,roman,romanAPI,get romanDrive(){return romanDrive;},get romanActivities(){return romanActivities;},living,livingAPI,get fauna(){return fauna;},get town(){return town;},tycoon,tycoonAPI,get tycoonWorld(){return tycoonWorld;},adventure,adventureAPI,adventureField,world,avatar,homes,sweet:panelAPI.sweet,sweetScene,duo,bedAt,wake,controller,boat,transport,partner,coop,ride,ec,team,helmToggle,piloting,flags,scene,camera,renderer,perf,advance(sec){ec.tick(sec);},testSail(sec,steer=0,throttle=1){if(!aboard)return;for(let i=0;i<Math.floor(sec*60);i++)sea.stepBoat(1/60,boat,{forward:throttle,right:steer});},pause:setPaused,after(ms=110){return new Promise(r=>setTimeout(r,ms));},warp(x,z){safePosition(x,z);world.update(x,z,0,ec.state.time);},isAboard:()=>aboard,interact,board,dock,open:wrappedOpen,close:closeUI,save,romanRoom:currentVenue,stats:()=>({frames:renderCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,location,active:running,flora:!!fauna,town:!!town})}}:{})};
 }
