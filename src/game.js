@@ -395,7 +395,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
  }
  function hostBoat(){
    const b=guest&&coop?.peer?.boat;
-   return b&&bound(b.x,-940,940)&&bound(b.z,-550,550)&&bound(b.yaw,-10,10)&&bound(b.speed,-30,30)&&Object.hasOwn(VESSELS,b.vessel)?b:null;
+   return b&&bound(b.x,-940,940)&&bound(b.z,-1750,550)&&bound(b.yaw,-10,10)&&bound(b.speed,-30,30)&&Object.hasOwn(VESSELS,b.vessel)?b:null;
  }
  function leaveLandPassenger(message='Ты вышел из транспорта.'){
    if(!landPassenger)return false;
@@ -885,9 +885,9 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   if(d&&Math.abs(boat.z-d.z)>14)return {ok:false,message:'Подойди к причалу по обозначенному фарватеру.'};
   if(Math.abs(boat.speed)>(d?5.5:4))return {ok:false,message:'Сбавь ход перед швартовкой.'};
   boat.aboard=false;boat.speed=0;helm=null;
-  if(d){boat.x=d.shipX;boat.z=0;boat.yaw=d.yaw;}
+  if(d){boat.x=d.shipX;boat.z=d.shipZ??0;boat.yaw=d.yaw;}
   if(aboard){aboard=false;controller.mode='foot';safePosition(ground.x,ground.z);}
-  if(d)controller.snapCamera?.(d.id==='rome'?Math.PI/2:-Math.PI/2,.22,6);
+  if(d)controller.snapCamera?.(d.shipZ?Math.PI:d.id==='rome'?Math.PI/2:-Math.PI/2,.22,6);
   if(d?.id==='rome')flags.land=true;
   if(d?.id==='jungle'&&flags.land&&ec.state.stats.manualSales>0)flags.return=true;
   if(cooperative)landing={id:++landingSeq,x:ground.x,z:ground.z};
@@ -897,7 +897,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
  function executeTeam(op,args,p,commandId){
   if(!p)return {ok:false,message:'Нет данных о напарнике.'};
   const no=message=>({ok:false,message});
-  const validPos=bound(p.x,-940,940)&&bound(p.z,-550,550);
+  const validPos=bound(p.x,-940,940)&&bound(p.z,-1750,550);
   const near=(x,z,r)=>validPos&&Math.hypot(p.x-x,p.z-z)<=r;
   const farm=near(-335,63,18),byBoat=near(boat.x,boat.z,27);
   const port=Object.values(HARBORS).some(p0=>near(p0.x,p0.z,26));
@@ -1147,7 +1147,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   if(hb&&cooperative&&!haveBoatState){haveBoatState=true;seenLanding=hb.landing?.id??0;}
   if(hb&&cooperative&&Number.isInteger(hb.landing?.id)&&hb.landing.id>seenLanding){
    seenLanding=hb.landing.id;
-   if(aboard&&bound(hb.landing.x,-940,940)&&bound(hb.landing.z,-550,550)){
+   if(aboard&&bound(hb.landing.x,-940,940)&&bound(hb.landing.z,-1750,550)){
     aboard=false;controller.mode='foot';safePosition(hb.landing.x,hb.landing.z);save();
    }
   }
@@ -1201,6 +1201,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
     if(ride()){}
     else if(mode==='survey')panelAPI.toggleFree();
     else if(aboard){if(cooperative)helmToggle();else dock();}
+    else if(currentPort()?.shipZ)wrappedOpen('nova',{tab:'place'});
     else if(currentPort())wrappedOpen('dock',{harbor:currentPort().id});
     else if(world.nearby(pos.x,pos.z)?.type==='farm'&&(!guest||team))wrappedOpen('farm');
     else ui.notify('Особое действие доступно у порта и на плантации.');
@@ -1294,7 +1295,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
  }
  panelAPI={ec,mode,settings,boat,connection:coop,coopRole:coop?.role,cooperative,helmToggle,canChangeShip:()=>boatNear()&&(!cooperative||!aboard&&!coop?.peer?.aboard&&!(guest?hostBoat()?.helm:helm)),get helm(){return guest?hostBoat()?.helm:helm;},get reserve(){return guest?coop?.peer?.teamReserve:flags.coopReserve;},recover:()=>guest?team?.request('recover'):drainReserve(localEconomy,flags),mapData:{LAND,LANDMARKS:LANDMARKS.concat(sweetLandmarks,companyLandmarks,cityMarks),landSample,HARBORS,RACES,ADVENTURE_POINTS,islands:ISLAND_ROUTES,parking:LAND_PARKING},adventure:adventureAPI,tycoon:tycoonAPI,living:livingAPI,roman:romanAPI,together:togetherAPI,get player(){return controller.position;},get riding(){return transport.mounted||!!landPassenger;},get passenger(){return !!landPassenger;},get companion(){
   const p=coop?.peer;
-  if(!p||!bound(p.x,-940,940)||!bound(p.z,-550,550))return null;
+  if(!p||!bound(p.x,-940,940)||!bound(p.z,-1750,550))return null;
   return {x:p.x,z:p.z,...normalizeProfile(p.profile)};
  },doGesture,recoverPosition:()=>{
   if(aboard||landPassenger||transport.mounted||romanDrive||duo?.busy||free||!controller.recoverPosition()){

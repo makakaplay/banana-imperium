@@ -19,7 +19,7 @@ export function createCoopPartner(scene){
   avatar=v;setQuality(quality);remoteRoot.add(v.group);wardrobe=createWardrobe(v);if(target)wardrobe.apply(target.profile);
  }).catch(()=>{});
  function receive(p){
-  if(!p||![p.x,p.y,p.z,p.yaw].every(Number.isFinite)||Math.abs(p.x)>940||Math.abs(p.z)>550||p.y< -9||p.y>240){
+  if(!p||![p.x,p.y,p.z,p.yaw].every(Number.isFinite)||Math.abs(p.x)>940||p.z>550||p.z< -1750||p.y< -32||p.y>240){
    target=sampled=null;remoteRoot.visible=false;snapped=false;return;
   }
   const seat=p.aboard===true||p.swimming===true?null:normalizeLandSeat(p.seat);

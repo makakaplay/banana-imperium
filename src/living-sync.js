@@ -14,7 +14,7 @@ const copy=v=>JSON.parse(JSON.stringify(v));
 const personal=role=>role==='host'||role==='guest';
 const stamp=t=>Number.isFinite(t)&&t>=0&&t<=BALANCE.maxTime;
 const money=n=>Number.isSafeInteger(n)&&n>=0&&n<=BALANCE.maxBalance;
-const validPose=p=>p&&Number.isFinite(p.x)&&Math.abs(p.x)<=950&&Number.isFinite(p.z)&&Math.abs(p.z)<=600&&
+const validPose=p=>p&&Number.isFinite(p.x)&&Math.abs(p.x)<=950&&Number.isFinite(p.z)&&p.z>=-1750&&p.z<=600&&
  (p.y===undefined||Number.isFinite(p.y)&&p.y>=-80&&p.y<=540);
 const transaction=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
 const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]||1;

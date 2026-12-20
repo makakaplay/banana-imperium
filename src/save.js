@@ -115,7 +115,7 @@ export function validRomanData(raw){
  const flags=(v,n,allow=ref)=>record(v)&&Object.keys(v).length<=n&&Object.entries(v).every(([k,b])=>allow(k)&&b===true);
  const dict=(v,n)=>record(v)&&Object.keys(v).length<=n;
  const pose=p=>record(p)&&[p.x,p.y,p.z,p.yaw].every(Number.isFinite)&&Math.abs(p.x)<=950&&
-   Math.abs(p.z)<=600&&p.y>=-80&&p.y<=540&&Math.abs(p.yaw)<=Math.PI*2;
+   p.z>=-1750&&p.z<=600&&p.y>=-80&&p.y<=540&&Math.abs(p.yaw)<=Math.PI*2;
  if(!record(raw)||Object.keys(raw).length!==9||raw.version!==1||!stamp(raw.time)||
     !flags(raw.cities,4,k=>romanCityIds.includes(k))||!dict(raw.last,2)||
     !Object.entries(raw.last).every(([k,p])=>actor(k)&&pose(p))||
@@ -187,7 +187,7 @@ function validateGameplay(o){
  if(!Array.isArray(o.data.player)||o.data.player.length!==3||!o.data.player.every(Number.isFinite))throw Error('Некорректная позиция');
  if(typeof o.data.boat!=='object'||o.data.boat==null||![o.data.boat.x,o.data.boat.z,o.data.boat.yaw].every(Number.isFinite))throw Error('Не удалось восстановить судно');
  const {player:[x,y,z],yaw,boat,flags,treasures}=o.data;
- if(Math.abs(x)>950||Math.abs(z)>600||y< -80||y>540||Math.abs(boat.x)>950||Math.abs(boat.z)>600)throw Error('Позиция вне игрового мира');
+ if(Math.abs(x)>950||z< -1750||z>600||y< -80||y>540||Math.abs(boat.x)>950||boat.z< -1750||boat.z>600)throw Error('Позиция вне игрового мира');
  if(yaw!==undefined&&!Number.isFinite(yaw))throw Error('Некорректное направление персонажа');
  if(flags!==undefined&&(!flags||typeof flags!=='object'||Array.isArray(flags)))throw Error('Некорректный журнал заданий');
  if(treasures!==undefined&&(!Array.isArray(treasures)||treasures.length>512||treasures.some(v=>typeof v!=='string')))throw Error('Некорректные данные исследования');
@@ -265,7 +265,7 @@ function decodeWorld(raw,kind,campaign=null,portable=false){
 
 // Preserve extension fields, but never merge a deleted resource, retired
 // request, spent item, settlement or undo history back into a live ledger.
-const knownFields=new Set(['player','yaw','boat','flags','treasures','economy','sweet','adventure','comfort','tycoon','living','roman','together']);
+const knownFields=new Set(['player','yaw','boat','flags','treasures','economy','sweet','adventure','comfort','tycoon','living','roman','together','nova']);
 const envelopeKeys=new Set(['version','format','kind','campaign','savedAt','revision','name','checksum','data','autoArchive']);
 const containers={
  boat:new Set(['x','z','yaw','speed','aboard','vessel','departure']),
@@ -335,6 +335,7 @@ function commit(storage,kind,data,{campaign=null,writer,expected,replace=false,s
  }
  if(primary!=null&&primary!==raw)pin(storage,key+'/damaged',primary);
  if(old){
+  if(!old.data.nova&&world.nova)pin(storage,key+'/pre-novarius',raw);
   if(old.version<schema)pin(storage,key+'/pre-universe',raw);
   pinLegacy(storage,key,raw,old.data,world);
  }
@@ -475,7 +476,7 @@ export function importWorldFile(storage,text,validateData){
 }
 
 const archiveIds=Array.from({length:12},(_,i)=>'world-'+(i+1));
-const recoveryIds=['backup','pre-import','pre-universe','pre-archive'];
+const recoveryIds=['backup','pre-import','pre-universe','pre-novarius','pre-archive'];
 const identity=env=>env?.campaign??env?.data?.together?.world;
 const defaultName=kind=>kind==='normal'?'Мой остров':'Наше путешествие';
 function worldName(value){

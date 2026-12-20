@@ -16,7 +16,7 @@ const copy=obj=>JSON.parse(JSON.stringify(obj));
 const deny=message=>({ok:false,message});
 const stamp=n=>Number.isFinite(n)&&n>=0&&n<=BALANCE.maxTime;
 const money=n=>Number.isSafeInteger(n)&&n>=0&&n<=BALANCE.maxBalance;
-const validPose=p=>!!p&&Number.isFinite(p.x)&&Math.abs(p.x)<=950&&Number.isFinite(p.z)&&Math.abs(p.z)<=600&&
+const validPose=p=>!!p&&Number.isFinite(p.x)&&Math.abs(p.x)<=950&&Number.isFinite(p.z)&&p.z>=-1750&&p.z<=600&&
  (p.y===undefined||Number.isFinite(p.y)&&p.y>=-80&&p.y<=540);
 const storageWarning='Не удалось сохранить Рим. Проверь место в браузере и активную вкладку мира.';
 const transaction=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');

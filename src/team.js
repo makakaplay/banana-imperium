@@ -57,7 +57,7 @@ export function validTogetherCommand(op,args){
  if(!Array.isArray(args)||args.length>5)return false;
  if(op==='chat.send')return args.length===1&&pairText(args[0])&&!!args[0].trim();
  if(op==='chat.mark')return args.length===3&&Number.isFinite(args[0])&&Math.abs(args[0])<=950&&
-   Number.isFinite(args[1])&&Math.abs(args[1])<=600&&pairText(args[2])&&!!args[2].trim()&&args[2].length<=56;
+   Number.isFinite(args[1])&&args[1]>=-1750&&args[1]<=600&&pairText(args[2])&&!!args[2].trim()&&args[2].length<=56;
  if(!is(pairShapes,op))return false;
  let shape='';
  for(const value of args)shape+=pairText(value)?'s':int(value,0,1e9)?'i':typeof value==='boolean'?'b':'?';

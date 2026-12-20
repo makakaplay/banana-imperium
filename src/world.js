@@ -9,8 +9,9 @@ import {ROMAN_CITIES,ROMAN_CITY_LIST,flattenHippodrome} from './roman-places.js'
 import {smoothRomanLand} from './roman-land.js';
 import {VENUES,romanDoors,romanRoomAt} from './roman-venues.js';
 import {arenaDeck} from './rome/arena-deck.js';
+import {port,marina,ground as novaGround} from './nova/atlas.js';
 export const START={x:-420,z:32};
-export const HARBORS={jungle:{id:'jungle',name:'Порт джунглей',x:-169,z:0,shipX:-156,yaw:Math.PI/2},rome:{id:'rome',name:'Порт Рима',x:150,z:0,shipX:136.5,yaw:-Math.PI/2}};
+export const HARBORS={novarius:port,marina,jungle:{id:'jungle',name:'Порт джунглей',x:-169,z:0,shipX:-156,yaw:Math.PI/2},rome:{id:'rome',name:'Порт Рима',x:150,z:0,shipX:136.5,yaw:-Math.PI/2}};
 export const LAND=[
  ['jungle',-410,0,235,195],['rome',400,0,245,200],['islet',0,67,28,21],['southislet',-43,-82,35,26],['reef',72,-110,24,17],
  ...ISLANDS.map(({id,x,z,rx,rz})=>[id,x,z,rx,rz])
@@ -25,6 +26,7 @@ const ramp=(a,b,v)=>cubic(clamp((v-a)/(b-a)));
 const osc=(x,z)=>Math.sin(x*.021+z*.013)*.34+Math.sin(z*.041-x*.023)*.19+Math.cos(x*.054+z*.077)*.11+Math.sin(x*.133+z*.037)*.045;
 const routeZ=x=>x< -170?Math.max(0,(-x-180)*.13):0;
 export function landSample(x,z) {
+ if(z< -500)return novaGround(x,z);
  let best=-9;
  for(const [id,cx,cz,rx,rz] of LAND) {
   const xx=(x-cx)/rx, zz=(z-cz)/rz;
@@ -286,7 +288,7 @@ export function createWorld(scene,{quality='medium',onError=console.error}={}){
    if(key!==localRoom&&key!==peerRoom){unload(id,area);continue;}
    if(area.api?.group){area.api.group.visible=key===localRoom;if(key===localRoom)area.api.update?.(dt,time,x,z);}
   }
-  for(const c of obstacles)c.active=c.gateOpen?false:(c.region==='ridge-vault'||c.region==='roman-vault'||ISLAND_BY_ID[c.region])?true:c.region==='jungle'?x< -45:c.region==='rome'?x>48:c.region==='home'||c.region==='sweet'||c.region==='tycoon'||regionIds.has(c.region)||c.region.startsWith('room:')||Math.abs(x)<160;
+  for(const c of obstacles)c.active=c.gateOpen?false:(c.region==='ridge-vault'||c.region==='roman-vault'||ISLAND_BY_ID[c.region])?true:c.region==='jungle'?x< -45:c.region==='rome'?x>48:c.region==='nova'||c.region==='home'||c.region==='sweet'||c.region==='tycoon'||regionIds.has(c.region)||c.region.startsWith('room:')||Math.abs(x)<160;
  }
  function replaceEditableGeometry(region,boxes,decksNext){
   for(const a of [obstacles,decks])for(let i=a.length-1;i>=0;i--)if(a[i].region===region)a.splice(i,1);
@@ -313,5 +315,5 @@ export function createWorld(scene,{quality='medium',onError=console.error}={}){
   regions.clear();grounds.clear();interactions.length=obstacles.length=decks.length=0;
   bins.rebuild(obstacles);
  }
- return {height,solid,obstacles,interactions,ensure,update,dispose,nearby,setDiscovery,setSweetGeometry,addTycoonGeometry,romanRoomAt,retryRomanRoom:id=>{const key='room:'+id,e=regions.get(key);if(e?.error)unload(key,e);},setRomanState:fn=>{romanState=fn;},setRomanSound:fn=>{romanSound=fn;},setRomanPositions:(local,peer)=>{romanLocal=local;romanPeer=peer;},setCompanionRegion:id=>{companionRegion=id;if(id)ensure(id);},setHarvest,setVisual:(detail,texture)=>{objectDetail=detail;finish.fidelity.value=texture;},setDensity:(n)=>{detailDensity=n;regions.get("jungle")?.api?.setDensity?.(n);},setFarm:(...v)=>regions.get('jungle')?.api?.setFarm?.(...v),addInteraction:o=>ctx('sea').interact(o),addHomeDeck:(...v)=>ctx('home').deck(...v),addHomeCollider:(...v)=>ctx('home').collider(...v),addCollider:(...v)=>ctx('sea').collider(...v)};
+ return {setNovaGeometry:boxes=>replaceEditableGeometry("nova",boxes,[]),height,solid,obstacles,interactions,ensure,update,dispose,nearby,setDiscovery,setSweetGeometry,addTycoonGeometry,romanRoomAt,retryRomanRoom:id=>{const key='room:'+id,e=regions.get(key);if(e?.error)unload(key,e);},setRomanState:fn=>{romanState=fn;},setRomanSound:fn=>{romanSound=fn;},setRomanPositions:(local,peer)=>{romanLocal=local;romanPeer=peer;},setCompanionRegion:id=>{companionRegion=id;if(id)ensure(id);},setHarvest,setVisual:(detail,texture)=>{objectDetail=detail;finish.fidelity.value=texture;},setDensity:(n)=>{detailDensity=n;regions.get("jungle")?.api?.setDensity?.(n);},setFarm:(...v)=>regions.get('jungle')?.api?.setFarm?.(...v),addInteraction:o=>ctx('sea').interact(o),addHomeDeck:(...v)=>ctx('home').deck(...v),addHomeCollider:(...v)=>ctx('home').collider(...v),addCollider:(...v)=>ctx('sea').collider(...v)};
 }

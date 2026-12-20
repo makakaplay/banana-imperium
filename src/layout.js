@@ -149,7 +149,7 @@ export function createLayout(host,commands){
   }
   const menuInner=e('div','menu-inner',undefined,menu);
   crest(menuInner);wordmark(menuInner);
-  e('p','edition','Banana Universe',menuInner);
+  e('p','edition','NOVARIUS',menuInner);
   const menuButtons=e('div','menu-actions',undefined,menuInner);
   const button=(label,fn,parent=menuButtons,cl='')=>{
     const b=e('button',cl,label,parent);
@@ -176,7 +176,7 @@ export function createLayout(host,commands){
     secondary.append(btn);
   }
   const menuFoot=e('div','menu-foot',undefined,menu);
-  e('span','', 'Версия 3.0.0',menuFoot);
+  e('span','', 'Версия 4.0.0',menuFoot);
   const loading=e('div','casting-off',undefined,host);loading.hidden=true;loading.setAttribute('role','status');
   icon(loading,'new');e('span','','Готовлю экспедицию…',loading);e('i','',undefined,loading);
   function setLoading(flag){

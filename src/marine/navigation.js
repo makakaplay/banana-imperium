@@ -30,7 +30,7 @@ export function conditions(weather){
 }
 export function navigation(height,extraSolid){
   const blocked=(x,z)=>{
-    if(Math.abs(x)>825||Math.abs(z)>440 || height(x,z)>-.17) return true;
+    if(Math.abs(x)>895||z>440||z< -1720 || height(x,z)>-.17) return true;
     if((x< -161&&x> -193&&Math.abs(z)<11)||(x>138&&x<174&&Math.abs(z)<30)){
       for(const [a,b,w,d] of moorings)if(Math.abs(a-x)<w+.12&&Math.abs(b-z)<d+.12)return true;
     }

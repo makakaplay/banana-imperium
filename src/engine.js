@@ -5,7 +5,7 @@ import { keyboardAction, normalizeBindings } from './universe-input.js';
 export const MOTION = Object.freeze({
   radius:.32, walk:4.4, sprint:8.3, swim:3.2, swimSprint:4.5, waterline:-.9,
   climb:2.5, jump:6.3, gravity:18, step:.43, dock:1.55,
-  substep:1/90, maxFrame:.2, maxX:940, maxZ:550,
+  substep:1/90, maxFrame:.2, maxX:940, maxZ:550,minZ:-1750,
 });
 const M = MOTION;
 const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
@@ -27,7 +27,7 @@ const KEY = {
 };
 const alias = a => KEY[a] || KEY['Key'+String(a).toUpperCase()] || a;
 const oneShot = new Set(['jump','interact','special','vehicle','wardrobe','inventory','journal','map','pause']);
-const inBounds = (x,z) => valid(x) && valid(z) && Math.abs(x)<M.maxX && Math.abs(z)<M.maxZ;
+const inBounds = (x,z) => valid(x) && valid(z) && Math.abs(x)<M.maxX && z>M.minZ&&z<M.maxZ;
 
 /** Event ownership stays local to the game canvas. Keyboard edges are consumed once; a
  * missed keyup, hidden tab or menu transition can never leave a movement input latched. */
@@ -362,7 +362,7 @@ export function createController({camera,element,height=()=>0,solid=()=>false,
     dir.set(sy*cp,-Math.sin(pitch),cy*cp);
     const v=camera.position;
     v.x=clamp(v.x+speed*(dir.x*input.forward-cy*input.right),-M.maxX,M.maxX);
-    v.z=clamp(v.z+speed*(dir.z*input.forward+sy*input.right),-M.maxZ,M.maxZ);
+    v.z=clamp(v.z+speed*(dir.z*input.forward+sy*input.right),M.minZ,M.maxZ);
     v.y=clamp(v.y+speed*(dir.y*input.forward+vertical),Math.max(height(v.x,v.z),0)+.24,220);
     camera.lookAt(pivot.copy(v).add(dir));
   }

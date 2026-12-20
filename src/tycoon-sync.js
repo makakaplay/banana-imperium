@@ -12,7 +12,7 @@ const saveError='Не удалось сохранить компанию. Про
 const copy=value=>JSON.parse(JSON.stringify(value));
 const transaction=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
 const money=n=>Number.isSafeInteger(n)&&n>=0&&n<=BALANCE.maxBalance;
-const validPose=p=>p&&Number.isFinite(p.x)&&Math.abs(p.x)<=940&&Number.isFinite(p.z)&&Math.abs(p.z)<=550&&
+const validPose=p=>p&&Number.isFinite(p.x)&&Math.abs(p.x)<=940&&Number.isFinite(p.z)&&p.z>=-1750&&p.z<=550&&
  (p.y===undefined||Number.isFinite(p.y)&&p.y>=-9&&p.y<=240);
 const safeScope=(role,args)=>args[0]==='shared'||args[0]===role;
 

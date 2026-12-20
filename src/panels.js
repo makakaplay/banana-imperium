@@ -113,7 +113,7 @@ function savedWorldsUI(b,k,api,data){
   k.icon(intro,recovery?'watch':latest?'new':'load');
   const label=k.e('div','',undefined,intro);
   k.e('strong','',world.name,label);
-  const suffix=recovery?({'backup':'Автокопия','pre-import':'До импорта','pre-universe':'До обновления'}[world.id]):world.info??(latest?'Текущий мир':'Архив');
+  const suffix=recovery?({'backup':'Автокопия','pre-import':'До импорта','pre-universe':'До обновления','pre-novarius':'До NOVARIUS'}[world.id]):world.info??(latest?'Текущий мир':'Архив');
   k.e('small','',[suffix,savedDate(world.savedAt),world.revision?'Запись №'+world.revision:''].filter(Boolean).join(' · '),label);
   const actions=k.e('div','actions',undefined,article);
   function confirmAction(btn,copy,verb,fn){
@@ -202,7 +202,7 @@ export function renderPanel(id,b,k,api,data={}){
  }
  if(id==='settings'){optionsUI(b,k,api);return;}
  if(id==='about'){
-  k.e('p','title-plate','Banana Universe · 3.0.0',b);
+  k.e('p','title-plate','NOVARIUS · 4.0.0',b);
   p('Первая гроздь бананов растёт у твоей хижины. Первый покупатель ждёт за океаном. Осталось найти лодку и уговорить Рим расплатиться денариями.');
   p('Banana Imperium — приключение в вымышленной античности. Пейзажи и модели созданы для игры.');
   p('Прогресс остаётся на этом устройстве. В режиме осмотра работают отдельные сохранения.');return;
