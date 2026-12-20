@@ -97,7 +97,7 @@ export function activity(kit,root,low){
   const m=me.mode
   if(m?.kind==='room'){
    const v=sites[m.key]
-   if(!['hotel','home'].includes(v.type))person(v.i*5,{x:v.x+2.6,y:p.y,z:v.z-2},false,'На смене')
+   if(!['hotel','home'].includes(v.type))person(v.i*5,{x:v.x+(['sport','pool'].includes(v.type)?7.42:2.6),y:p.y,z:v.z-2},false,'На смене')
   }else if(m?.kind==='train'||m?.kind==='platform'){
    for(let j=0;j<4;j++){
     const v=train(m.l,m.kind==='train'?m.k:j,t)

@@ -165,7 +165,6 @@ function landmark(b,v){
    b.put(kind,x,y+h,z,19.5,1.1,19.5,white)
    for(const s of [-1,1])b.box(x+s*7,y+h*.51,z+6,.9,h,3,white)
    if(k==='football')for(const s of [-1,1])b.put('ring',x,y+9,z,22,19,13,coral,0,s*.3,Math.PI/2)
-   if(k==='power')for(let j=-1;j<2;j++)b.box(x+5*j,y+h+1.6,z,4.7,.3,12,blue,0,0,.21)
   }
   if(k==='power'||k==='garage'){
    for(const s of [-1,1])for(let i=-1;i<=1;i++){

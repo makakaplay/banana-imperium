@@ -1,7 +1,7 @@
 import {chart} from './chart.js'
 import {C,doors,port,marina,district,gates,stops,sites,lines,lineNames,venues,buses,cars,distance,near,pt,clamp} from './atlas.js'
 import {departures,busAt,pickup} from './transit.js'
-import {isHome,skillNames,furnishings,paint,outfits,jobs,achievements,stageNames,profit,rentDue,dishes,circuit,canFit} from './state.js'
+import {isHome,skillNames,furnishings,paint,outfits,jobs,shiftGoal,achievements,stageNames,profit,rentDue,dishes,circuit,canFit} from './state.js'
 const greetings=[
  'К платформе ведёт бирюзовый лифт. На Центральной можно сменить линию.',
  'В гроте к западу от парка я видел золотую раковину.',
@@ -13,8 +13,7 @@ const greetings=[
  'Восточнее купола строят аэропорт. Станцию открыли первой.'
 ]
 const tabs={home:'Обзор',place:'Рядом',map:'Карта',metro:'Метро',vehicles:'Транспорт',realty:'Жильё',firms:'Бизнес',quests:'Задания',bank:'Банк',wardrobe:'Гардероб',sound:'Радио'}
-const categories={cook:'Готовить',sleep:'Сон',watch:'Смотреть ТВ',shower:'Душ',hug:'Уснуть в обнимку',dance:'Танец',sit:'Присесть',swim:'Плавать'}
-const services={med:'Доставить аптечку',police:'Закончить патруль',fire:'Проверить гидрант',rescue:'Осмотреть буй',power:'Включить батарею'}
+const categories={balcony:'На балкон',cook:'Готовить',sleep:'Сон',watch:'Смотреть ТВ',shower:'Душ',hug:'Уснуть в обнимку',dance:'Танец',sit:'Присесть',swim:'Плавать'}
 export function renderLink(b,k,game,data={}){
  b.dataset.panel='nova'
  const api=game.nova,a=api.person,s=api.state,p=api.pose,m=a.mode,h=api.currentPoint(),t=api.time,role=api.role
@@ -147,7 +146,17 @@ export function renderLink(b,k,game,data={}){
    }
   }
  }
+ function assignment(){
+  const target=shiftGoal(a.job)
+  if(!target)return
+  const remain=Math.ceil(target.delay-t+a.job.start)
+  const r=row(target.name+(target.key?' · '+sites[target.key].name:' · следующий перегон'))
+  if(target.point)dest(r,target.point)
+  run(r,target.action+(remain>0?' · '+remain+' с':''),'finish')
+  run(r,'Отмена','cancel')
+ }
  function place(){
+  if(a.job&&shiftGoal(a.job).key&&near(p,shiftGoal(a.job).point,18))assignment()
   if(m?.kind==='platform'||m?.kind==='train'||h?.station)return metro()
   if(m&&m.kind!=='room'){
    title(api.status()||'Поездка')
@@ -200,7 +209,10 @@ export function renderLink(b,k,game,data={}){
   if(v.type==='trade')run(r,'Выгрузить и продать · '+game.ec.count('cargo')+' шт.','cargo')
   if(v.type==='firm')business(v)
   if(['show','wedding'].includes(v.type))go(r,'Музыка','sound')
-  if(v.type==='garage')go(r,'Выбрать машину','vehicles')
+  if(v.type==='garage'){
+   if(!m)go(r,'Выбрать машину','vehicles')
+   else note('Для выезда из гаража сначала выйди на улицу и нажми V.')
+  }
   if(!m)return
   if(isHome(v)){
    const rm=s.rooms[id]
@@ -213,13 +225,13 @@ export function renderLink(b,k,game,data={}){
     paint.forEach((color,j)=>{const z=run(bar,rm.paint[i]===j?'✓':' ','paint',rm.rev,i,j);z.style.cssText='background:'+color+';width:35px;padding:2px;color:#0b5053;text-shadow:0 0 2px white';z.title=name+' '+(j+1)})
    }
    const u=row()
-   for(const key of ['cook','sleep','watch','shower','dance'])run(u,categories[key],'use',key)
+   for(const key of ['cook','sleep','watch','shower','dance','balcony'])run(u,categories[key],'use',key)
    jump(u,'Гардероб','wardrobe')
    if(game.cooperative){title('Пригласить напарника');const pair=row()
     for(const key of ['cook','sleep','hug','watch','dance'])run(pair,categories[key],'invite',key)
    }
   }
-  if(['food','tower','firm','hall'].includes(v.type)){
+  if(v.type==='food'||v.type==='tower'&&!m.floor||id==='cafe'||v.type==='hall'){
    title('Меню')
    const order=row()
    dishes.forEach(([name,price],i)=>run(order,name+' · '+price,'meal',i))
@@ -236,11 +248,11 @@ export function renderLink(b,k,game,data={}){
   }
   if(v.type==='pool')run(r,'Проплыть дорожку','use','swim')
   if(v.type==='cinema')run(r,'Сеанс','use','watch')
-  if(v.type==='show')run(r,'Танцевать','use','dance')
+  if(v.type==='show'||id==='club')run(r,'Танцевать','use','dance')
   if(v.type==='service'){
    const i=jobs.findIndex(j=>j[1]===id)
    if(!a.job)run(r,'Заступить на смену','job',i)
-   else if(a.job.id===i)run(r,services[id],'finish')
+   else if(a.job.id===i&&a.job.stage)go(r,'К месту вызова','quests')
   }
   if(!isHome(v))run(r,'Присесть','use','sit')
  }
@@ -321,14 +333,11 @@ export function renderLink(b,k,game,data={}){
   if(a.story<4)dest(row(),[port,gates[4],doors[0],doors[10]][a.story],'Следующая цель')
   if(a.day<Math.floor(t/780))run(row('Задание дня · 3 репутации за знакомство с городом'),'Обменять на 24 ден.','daily')
   title('Профессии')
-  if(a.job){
-   const [label,id]=jobs[a.job.id]
-   const r=row(label+' · '+(id?sites[id].name:'Остановка через один перегон'))
-   if(id)dest(r,doors[sites[id].i])
-   run(r,'Завершить смену','finish');run(r,'Отмена','cancel')
-  }else{
+  if(a.job)assignment()
+  else{
    const r=row();jobs.forEach(([name],i)=>run(r,name,'job',i))
   }
+  if(game.cooperative)note('Три вечера вдвоём · '+Math.min(a.pairs,3)+'/3. Примите три приглашения в общем доме. Первая серия приносит в казну 60 ден.')
   title('Навыки')
   note(Object.entries(skillNames).map(([id,name])=>name+' '+(id==='fish'?api.fishing:a.skills[id])).join('  ·  '))
   title('Достижения')

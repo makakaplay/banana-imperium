@@ -1,0 +1,21 @@
+{
+  "host": {
+    "peak": 5091,
+    "loss": 0,
+    "delay": 0,
+    "sent": 161090,
+    "maxSecond": 15234,
+    "seconds": 29.95
+  },
+  "guest": {
+    "peak": 786,
+    "loss": 1,
+    "delay": 85,
+    "sent": 36585,
+    "maxSecond": 3019,
+    "seconds": 20.25
+  },
+  "reconnected": true,
+  "resumed": true,
+  "errors": []
+}

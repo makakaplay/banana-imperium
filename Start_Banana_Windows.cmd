@@ -1,11 +1,22 @@
 @echo off
+setlocal
 cd /d "%~dp0"
-echo Banana Imperium 2.0.0  ^|  http://127.0.0.1:4173/
-echo Leave this window open while playing. Close it to stop serving the game.
-where py >nul 2>nul
+echo Banana Imperium 4.0.0  ^|  NOVARIUS
+echo Keep this window open while playing. Close it to stop serving the game.
+set "BI_NODE=node"
+where node.exe >nul 2>nul
 if errorlevel 1 (
-  python tools\serve-dist.py --open
+  set "BI_NODE="
+  if exist "%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe" set "BI_NODE=%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe"
+)
+if defined BI_NODE (
+  "%BI_NODE%" server\coop.mjs --static --open
 ) else (
-  py -3 tools\serve-dist.py --open
+  where py.exe >nul 2>nul
+  if errorlevel 1 (
+    python tools\serve-dist.py --open
+  ) else (
+    py -3 tools\serve-dist.py --open
+  )
 )
 if errorlevel 1 pause

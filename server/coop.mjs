@@ -58,7 +58,7 @@ const mime = {
   '.mp3':'audio/mpeg','.ogg':'audio/ogg',
 };
 
-export function createRelay({root = dist} = {}) {
+export function createRelay({root = dist, localRooms = true} = {}) {
   const exchange = createRooms();
   return http.createServer({requestTimeout:12000}, async (req,res) => {
     res.setHeader('X-Content-Type-Options','nosniff');
@@ -67,7 +67,7 @@ export function createRelay({root = dist} = {}) {
     function reject(status) { res.writeHead(status); res.end(); }
     try {
       const url = new URL(req.url,'http://localhost/');
-      if (url.pathname === '/api/coop') {
+      if (localRooms && url.pathname === '/api/coop') {
         if (req.method !== 'POST') return reject(405);
         if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return reject(415);
         if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) return reject(403);
@@ -96,7 +96,7 @@ export function createRelay({root = dist} = {}) {
       const ext = path.extname(target).toLowerCase();
       if (!mime[ext]) return reject(404);
       let body = await readFile(target);
-      if (ext === '.html') body = Buffer.from(body.toString('utf8').replace(/<head\b[^>]*>/i,
+      if (localRooms && ext === '.html') body = Buffer.from(body.toString('utf8').replace(/<head\b[^>]*>/i,
         '$&<meta name="bi-coop-local" content="/api/coop">'));
       res.writeHead(200, {'Content-Type':mime[ext],'Content-Length':body.length});
       res.end(req.method === 'HEAD' ? undefined : body);
@@ -110,10 +110,23 @@ if (process.argv[1] && path.resolve(process.argv[1]) === file) {
   const port = Number(flag >= 0 ? process.argv[flag+1] : process.env.PORT ?? 4173);
   try { await realpath(path.join(dist, 'index.html')); }
   catch { throw Error('Нет dist/index.html. Сначала выполни npm run build.'); }
-  const server = createRelay();
+  const localRooms = !process.argv.includes('--static');
+  const server = createRelay({localRooms});
   server.listen(port, lan ? '0.0.0.0' : '127.0.0.1', () => {
     const address = ip => 'http://' + ip + ':' + server.address().port + '/';
-    console.log('Banana Imperium · локальная игра вдвоём');
+    console.log('Banana Imperium 4.0.0 · NOVARIUS');
+    if (!localRooms) {
+      const url = address('127.0.0.1');
+      console.log(url);
+      if (process.platform === 'win32' && process.argv.includes('--open')) {
+        import('node:child_process').then(({spawn}) => {
+          const browser = spawn('explorer.exe', [url], {windowsHide:true,stdio:'ignore',detached:true});
+          browser.on('error', () => console.log('Откройте в браузере', url));
+          browser.unref();
+        });
+      }
+      return;
+    }
     if (lan) {
       try {
         for (const info of Object.values(networkInterfaces()).flat()) {

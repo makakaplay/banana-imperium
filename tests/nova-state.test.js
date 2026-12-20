@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {newCity,validCity,change,circuit,canFit,roomDefault} from '../src/nova/state.js'
+import {interior} from '../src/nova/rooms.js'
+import {newCity,validCity,change,circuit,canFit,roomDefault,jobs,shiftGoal} from '../src/nova/state.js'
 import {citySync} from '../src/nova/sync.js'
-import {pt,doors,gates,port,stops,sites,venues,ground,G,buses,lines} from '../src/nova/atlas.js'
+import {pt,doors,gates,port,stops,sites,venues,ground,G,buses,lines,outside} from '../src/nova/atlas.js'
 import {train,busAt,trip} from '../src/nova/transit.js'
 import {createEconomy} from '../src/economy.js'
 import {createSave,createWorldLibrary,exportWorldFile,parseWorldFile} from '../src/save.js'
@@ -96,6 +97,15 @@ test('Restaurants, admission, timed rides, daily tasks, challenge, rental car ra
  clock(1);at(buses[0][0]);run('bus',[0]);clock(10);run('out',[],'host',false)
  clock(32);run('out')
  run('taxi',[14]);clock(220);run('out')
+ at('pool');run('visit',['pool']);run('use',['swim']);assert.equal(f.s.host.mode.action,'swim');run('out')
+ for(const [i,k] of ['basket','bowl','tennis','gym','arcade'].entries()){
+  const t=230+i*5
+  clock(t);at(k);run('visit',[k]);run('play');clock(t+.4);run('play')
+  assert.equal(f.s.host.shot.key,k);assert.equal(f.s.host.best[k],f.s.host.shot.score);run('out')
+ }
+ for(const role of ['host','guest'])at('park',role)
+ clock(265);run('visit',['park']);run('join',[],'guest')
+ assert.deepEqual(f.s.guest.mode,f.s.host.mode);clock(290);run('out',[],'guest');run('out')
 })
 test('Legacy save keeps unknown fields and recovers exact bytes before first NOVARIUS write',()=>{
  const m=new Map(),storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}
@@ -120,6 +130,67 @@ test('Every door, station portal and quay has a free 3D approach',()=>{
   assert.equal(city.walls.some(b=>Math.abs(p.x-b.x)<=b.halfX+.35&&Math.abs(p.z-b.z)<=b.halfZ+.35),false,p.name)
  }
  k.free(root);k.dispose()
+})
+test('Every occupation requires the route and the train shift requires a real stop',()=>{
+ for(let i=0;i<jobs.length;i++){
+  const f=fixture(),{at,run,clock}=f
+  if(i===6){
+   run('job',[6],'host',false);at(gates[0]);run('platform',[0,0]);run('train',[0,0])
+  }
+  run('job',[i])
+  if(i===6){
+   run('finish',[],'host',false);clock(30);run('finish',[],'host',false);clock(34)
+  }else{
+   const first=shiftGoal(f.s.host.job)
+   run('finish',[],'host',false)
+   at(first.key)
+   if(i===0){run('finish',[],'host',false);run('auto',[3,'hire'])}
+   run('finish');run('finish',[],'host',false)
+   const job=parseWorldFile(exportWorldFile({data:{player:[0,G,-1110],boat:{x:-156,z:0,yaw:0},economy:f.bank.snapshot(),nova:f.s}})).data.nova.host.job
+   assert.equal(job.stage,1)
+   const next=shiftGoal(job)
+   clock(22)
+   if(next.key!==first.key)run('finish',[],'host',false)
+   at(next.key)
+   if(i===3||i===5)run('visit',[next.key])
+  }
+  const old=f.bank.state.money
+  run('finish');assert.equal(f.s.host.job,null);assert.equal(f.bank.state.money,old+32)
+  run('finish',[],'host',false)
+ }
+})
+test('Six enterprises each consume stock and keep the shared balance after export',()=>{
+ const f=fixture(),{run,at,clock}=f
+ let t=10
+ for(const v of venues.filter(v=>v.type==='firm')){
+  at(v.key);at(v.key,'guest');clock(t)
+  run('firm',[v.key,'both']);run('stock',[v.key]);run('upgrade',[v.key]);run('staff',[v.key],'guest')
+  t+=40;clock(t);const old=f.bank.state.money
+  run('profit',[v.key],'guest');assert.equal(f.bank.state.money,old+32)
+  assert.equal(f.s.firms[v.key].stock,8)
+ }
+ const out=parseWorldFile(exportWorldFile({data:{player:[0,G,-1110],boat:{x:-156,z:0,yaw:0},economy:f.bank.snapshot(),nova:f.s}}))
+ assert.equal(Object.keys(out.data.nova.firms).length,6)
+ assert.equal(out.data.economy.money,f.bank.state.money)
+})
+test('Render all public and residential rooms, both floors and restore a furnished balcony',()=>{
+ const kit3=kit(true),root=new T.Group(),frame=interior(kit3,root),f=fixture(),{run,at}=f
+ const p=new T.Vector3(),s=f.s
+ let n=0
+ for(const v of venues.filter(v=>!outside(v))){
+  for(const floor of (v.key==='sky'||v.key==='loft'?[0,1]:[0])){
+   p.set(v.x,3,v.z);frame(p,{kind:'room',key:v.key,floor},s,12,s.host)
+   let batches=0
+   root.traverse(o=>{if(o.isInstancedMesh){batches++;assert.ok(Number.isFinite(o.boundingSphere.radius))}})
+   assert.ok(batches>0);n++
+  }
+ }
+ assert.equal(n,46);frame(p,null,s,12,s.host);assert.equal(root.children.length,0);kit3.dispose()
+ at('condo');run('deed',['condo','both']);run('visit',['condo']);run('use',['balcony'])
+ assert.equal(f.s.host.mode.action,'balcony')
+ const copy=citySync({raw:{nova:f.s}})
+ assert.deepEqual(copy.state.rooms,f.s.rooms)
+ assert.equal(copy.state.host.mode.action,'balcony')
 })
 test('Invalid controls never supply a client payout or force a paired action',()=>{
  const f=fixture()

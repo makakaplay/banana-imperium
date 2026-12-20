@@ -1,0 +1,406 @@
+{
+  "files": {
+    "jungle": {
+      "xyz": [
+        -420,
+        2.4000000000000004,
+        32
+      ],
+      "mode": null,
+      "stats": {
+        "frames": 1,
+        "drawCalls": 91,
+        "triangles": 147444,
+        "location": "jungle",
+        "active": true,
+        "flora": false,
+        "town": false
+      },
+      "heap": 91482031,
+      "geometry": {
+        "geometries": 80,
+        "textures": 26
+      },
+      "clock": 1.2586999999999997,
+      "notice": ""
+    },
+    "link": {
+      "xyz": [
+        -420,
+        2.4000000000000004,
+        32
+      ],
+      "mode": null,
+      "stats": {
+        "frames": 10,
+        "drawCalls": 113,
+        "triangles": 176190,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 96458644,
+      "geometry": {
+        "geometries": 104,
+        "textures": 28
+      },
+      "clock": 2.7581999999999995,
+      "notice": ""
+    },
+    "port": {
+      "xyz": [
+        240,
+        2.4,
+        -622
+      ],
+      "mode": null,
+      "stats": {
+        "frames": 19,
+        "drawCalls": 139,
+        "triangles": 128199,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 94877260,
+      "geometry": {
+        "geometries": 84,
+        "textures": 28
+      },
+      "clock": 4.624500000000003,
+      "notice": "Добро пожаловать в NOVARIUS · +45 ден."
+    },
+    "map": {
+      "xyz": [
+        240,
+        2.4,
+        -622
+      ],
+      "mode": null,
+      "stats": {
+        "frames": 25,
+        "drawCalls": 133,
+        "triangles": 127363,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 71223901,
+      "geometry": {
+        "geometries": 84,
+        "textures": 28
+      },
+      "clock": 5.9738000000000016,
+      "notice": "Добро пожаловать в NOVARIUS · +45 ден."
+    },
+    "platform": {
+      "xyz": [
+        244.37331802962296,
+        14.4,
+        -687.9718484510328
+      ],
+      "mode": {
+        "kind": "platform",
+        "l": 1,
+        "id": 14
+      },
+      "stats": {
+        "frames": 34,
+        "drawCalls": 93,
+        "triangles": 61562,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 80153802,
+      "geometry": {
+        "geometries": 84,
+        "textures": 28
+      },
+      "clock": 7.289800000000001,
+      "notice": "Морской порт"
+    },
+    "train": {
+      "xyz": [
+        240.50327866213618,
+        14.47,
+        -689.621604582739
+      ],
+      "mode": {
+        "kind": "train",
+        "l": 1,
+        "k": 0,
+        "car": 1,
+        "sit": true
+      },
+      "stats": {
+        "frames": 42,
+        "drawCalls": 108,
+        "triangles": 160829,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 85090679,
+      "geometry": {
+        "geometries": 85,
+        "textures": 29
+      },
+      "clock": 338.5664,
+      "notice": "Вагон 2 · Восточный жилой район"
+    },
+    "transfer": {
+      "xyz": [
+        -0.36769552621758234,
+        -9.6,
+        -1110.3676955262165
+      ],
+      "mode": {
+        "kind": "platform",
+        "l": 0,
+        "id": 4
+      },
+      "stats": {
+        "frames": 52,
+        "drawCalls": 83,
+        "triangles": 62359,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 50610374,
+      "geometry": {
+        "geometries": 89,
+        "textures": 33
+      },
+      "clock": 610.3826000000001,
+      "notice": "Центральная"
+    },
+    "square": {
+      "xyz": [
+        27.78,
+        2.4,
+        -1092
+      ],
+      "mode": null,
+      "stats": {
+        "frames": 59,
+        "drawCalls": 70,
+        "triangles": 91045,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 51385523,
+      "geometry": {
+        "geometries": 87,
+        "textures": 30
+      },
+      "clock": 611.5981000000003,
+      "notice": "Выход"
+    },
+    "room": {
+      "xyz": [
+        59.48,
+        48.02,
+        -1044.3
+      ],
+      "mode": {
+        "kind": "room",
+        "key": "condo",
+        "floor": 0
+      },
+      "stats": {
+        "frames": 69,
+        "drawCalls": 66,
+        "triangles": 98871,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 50946724,
+      "geometry": {
+        "geometries": 88,
+        "textures": 31
+      },
+      "clock": 613.5633000000003,
+      "notice": "Интерьер сохранён"
+    },
+    "editor": {
+      "xyz": [
+        59.48,
+        48.02,
+        -1044.3
+      ],
+      "mode": {
+        "kind": "room",
+        "key": "condo",
+        "floor": 0
+      },
+      "stats": {
+        "frames": 75,
+        "drawCalls": 83,
+        "triangles": 120009,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 52684560,
+      "geometry": {
+        "geometries": 89,
+        "textures": 32
+      },
+      "clock": 614.9125000000003,
+      "notice": "Интерьер сохранён"
+    },
+    "balcony": {
+      "xyz": [
+        59.33,
+        48.02,
+        -1060.07
+      ],
+      "mode": {
+        "kind": "room",
+        "key": "condo",
+        "floor": 0,
+        "action": "balcony"
+      },
+      "stats": {
+        "frames": 6,
+        "drawCalls": 92,
+        "triangles": 105873,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 63783947,
+      "geometry": {
+        "geometries": 25,
+        "textures": 12
+      },
+      "clock": 616.1629000000123,
+      "notice": "Нажми направление, чтобы встать"
+    },
+    "bowling": {
+      "xyz": [
+        -300.52,
+        3.02,
+        -844.3
+      ],
+      "mode": {
+        "kind": "room",
+        "key": "bowl",
+        "floor": 0
+      },
+      "stats": {
+        "frames": 20,
+        "drawCalls": 86,
+        "triangles": 112623,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 59484220,
+      "geometry": {
+        "geometries": 30,
+        "textures": 13
+      },
+      "clock": 619.0944000000123,
+      "notice": "39 / 100"
+    },
+    "cafe": {
+      "xyz": [
+        59.52,
+        3.02,
+        -1012.67
+      ],
+      "mode": {
+        "kind": "room",
+        "key": "moka",
+        "floor": 0,
+        "dish": 1,
+        "action": "sit"
+      },
+      "stats": {
+        "frames": 35,
+        "drawCalls": 70,
+        "triangles": 102595,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 46776589,
+      "geometry": {
+        "geometries": 31,
+        "textures": 14
+      },
+      "clock": 622.3924000000123,
+      "notice": "Заказ подан · Банановое суфле"
+    },
+    "wheel": {
+      "xyz": [
+        -698.405462158489,
+        4.609154491492607,
+        -1328.4
+      ],
+      "mode": {
+        "kind": "ride",
+        "key": "park",
+        "start": 624.0746000000123
+      },
+      "stats": {
+        "frames": 48,
+        "drawCalls": 26,
+        "triangles": 37821,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 47373392,
+      "geometry": {
+        "geometries": 28,
+        "textures": 11
+      },
+      "clock": 624.8572000000123,
+      "notice": "Парк Орбита"
+    },
+    "mobile": {
+      "xyz": [
+        -169,
+        1.04,
+        0
+      ],
+      "mode": null,
+      "stats": {
+        "frames": 65,
+        "drawCalls": 41,
+        "triangles": 78798,
+        "location": "jungle",
+        "active": true,
+        "flora": true,
+        "town": true
+      },
+      "heap": 91456170,
+      "geometry": {
+        "geometries": 44,
+        "textures": 20
+      },
+      "clock": 651.8890000000123,
+      "notice": "Пришвартовано: Порт джунглей"
+    }
+  },
+  "errors": []
+}

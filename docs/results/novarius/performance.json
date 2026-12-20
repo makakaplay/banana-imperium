@@ -1,0 +1,114 @@
+{
+  "browser": "153.0.8010.48",
+  "viewport": [
+    800,
+    540
+  ],
+  "quality": "low",
+  "resolution": 0.65,
+  "windows": [
+    {
+      "label": "harbour",
+      "frames": 16,
+      "elapsedMs": 2382,
+      "fps": 6.72,
+      "medianMs": 149,
+      "worstMs": 154,
+      "peak": {
+        "triangles": 126803,
+        "calls": 141,
+        "heap": 95042518,
+        "geometries": 62,
+        "textures": 20
+      },
+      "chromeCpuSec": 22.29
+    },
+    {
+      "label": "elevated",
+      "frames": 16,
+      "elapsedMs": 1566,
+      "fps": 10.21,
+      "medianMs": 89,
+      "worstMs": 198,
+      "peak": {
+        "triangles": 59966,
+        "calls": 78,
+        "heap": 106520966,
+        "geometries": 64,
+        "textures": 21
+      },
+      "chromeCpuSec": 13.25
+    },
+    {
+      "label": "underground",
+      "frames": 16,
+      "elapsedMs": 1612,
+      "fps": 9.92,
+      "medianMs": 100,
+      "worstMs": 109,
+      "peak": {
+        "triangles": 59095,
+        "calls": 71,
+        "heap": 62092018,
+        "geometries": 64,
+        "textures": 21
+      },
+      "chromeCpuSec": 17.53
+    },
+    {
+      "label": "car",
+      "frames": 16,
+      "elapsedMs": 2489,
+      "fps": 6.43,
+      "medianMs": 151,
+      "worstMs": 180,
+      "peak": {
+        "triangles": 116493,
+        "calls": 91,
+        "heap": 75472259,
+        "geometries": 65,
+        "textures": 22
+      },
+      "chromeCpuSec": 24.4
+    },
+    {
+      "label": "sky",
+      "frames": 16,
+      "elapsedMs": 1866,
+      "fps": 8.57,
+      "medianMs": 116,
+      "worstMs": 138,
+      "peak": {
+        "triangles": 82291,
+        "calls": 55,
+        "heap": 52189804,
+        "geometries": 65,
+        "textures": 22
+      },
+      "chromeCpuSec": 18.34
+    },
+    {
+      "label": "festival",
+      "frames": 16,
+      "elapsedMs": 1838,
+      "fps": 8.7,
+      "medianMs": 114,
+      "worstMs": 136,
+      "peak": {
+        "triangles": 98141,
+        "calls": 113,
+        "heap": 51540578,
+        "geometries": 63,
+        "textures": 25
+      },
+      "chromeCpuSec": 17.59
+    }
+  ],
+  "errors": [],
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+  "buffer": [
+    520,
+    351
+  ],
+  "driveMeters": 62.58
+}

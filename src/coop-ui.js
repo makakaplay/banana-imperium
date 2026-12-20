@@ -279,7 +279,7 @@ function renderWorldLibrary(parent,kit,api,library){
   }),actions);
  }
  if(copies.length){
-  const variants={'backup':'Предыдущая запись','pre-import':'До замены мира','pre-universe':'До обновления 3.0','pre-archive':'До обновления архива'};
+  const variants={'backup':'Предыдущая запись','pre-import':'До замены мира','pre-universe':'До обновления 3.0','pre-novarius':'До NOVARIUS','pre-archive':'До обновления архива'};
   const recovery=kit.e('div','bi-saved-world',undefined,box);
   kit.e('strong','','Восстановление',recovery);
   const select=control(recovery,kit,'Выбери резервную копию','select');

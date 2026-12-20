@@ -2,9 +2,9 @@ import * as T from 'three'
 import {citySync} from './sync.js'
 import {G,C,ground,pt,port,marina,near,distance,district,sites,doors,stops,gates,buses,lines,cars,clamp} from './atlas.js'
 import {train,busAt,trip,attraction,platform,offset,departures} from './transit.js'
-import {roomHeight,circuit,pulse,canFit} from './state.js'
+import {roomHeight,circuit,pulse} from './state.js'
 const still={right:0,forward:0}
-const poses={sleep:'sleep',hug:'sleep',cook:'sit',shower:'wave',watch:'sit',dance:'dance',sit:'sit'}
+const poses={balcony:'wave',sleep:'sleep',hug:'sleep',cook:'sit',shower:'wave',watch:'sit',dance:'dance',sit:'sit'}
 function riding(m,time,role,walk,peer){
  const side=role==='guest'?1:-1
  switch(m.kind){
@@ -23,7 +23,7 @@ function riding(m,time,role,walk,peer){
    const phase=(time-(m.since??time))*.84
    return {x:v.x+side*1.1,z:v.z+4.75*Math.cos(phase)-1,y:roomHeight(v)-.63,yaw:Math.sin(phase)>0?Math.PI:0}
   }
-  const at={sit:[side*.48,-2.67],sleep:[-5.7+side*.52,-6.45],hug:[-5.7+side*.3,-6.45],cook:[5+side*.5,-6],watch:[side*.6,-3],shower:[-7.3,4.5]}
+  const at={balcony:[side*.67,-10.07],sit:[side*.48,-2.67],sleep:[-5.7+side*.52,-6.45],hug:[-5.7+side*.3,-6.45],cook:[5+side*.5,-6],watch:[side*.6,-3],shower:[-7.3,4.5]}
   const [x,z]=at[m.action]??[walk.x,walk.z]
   return {x:v.x+x,z:v.z+z,y:roomHeight(v,m.floor)+(m.action==='sleep'||m.action==='hug'?.79:.02),yaw:Math.PI}
  }
@@ -224,12 +224,16 @@ export function createNovarius(o){
     const radius=trainRide?.49:inside?2.64:3.34
     const x=p.x-Math.sin(a)*radius,z=p.z-Math.cos(a)*radius
     const room=inside?sites[m.key]:null
-    camera.position.set(room?clamp(x,room.x-8.3,room.x+8.3):x,p.y+(trainRide?1.58:clamp(1.37+3*Math.sin(c.cameraPitch),.92,3.37)),room?clamp(z,room.z-8.28,room.z+8.28):z)
+    camera.position.set(room?clamp(x,room.x-8.3,room.x+8.3):x,p.y+(trainRide?1.58:clamp(1.37+3*Math.sin(c.cameraPitch),.92,3.37)),room?clamp(z,room.z-(m.action==='balcony'&&!mutedAction?11.2:8.28),room.z+8.28):z)
     camera.lookAt(p.x+Math.sin(a)*(trainRide?1.9:.2),p.y+1.15,p.z+Math.cos(a)*(trainRide?1.9:.2))
     if(trainRide&&m.sit&&current){
      const q=current.cars[m.car],seat=offset(q,-.43,3.05),focus=offset(q,.45,.4)
      camera.position.set(seat.x,q.y+1.96,seat.z);camera.lookAt(focus.x,q.y+1.16,focus.z)
     }
+   }
+   if(inside&&m.action==='balcony'&&!mutedAction){
+    camera.position.set(p.x+1.42,p.y+2.35,p.z+1.13)
+    camera.lookAt(p.x-1.6,p.y+.91,p.z-3.1)
    }
    if(m.kind==='ride'){
     camera.position.set(p.x+5,p.y+3,p.z+7);camera.lookAt(p.x,p.y+1,p.z)
@@ -242,6 +246,7 @@ export function createNovarius(o){
     const d=m.kind==='passenger'?.5:cars[m.car].seats>1?-.5:0
     avatar.group.position.set(p.x+d*Math.cos(c.yaw),p.y+.27,p.z-d*Math.sin(c.yaw))
    }
+   if(m.kind==='room'&&m.action==='balcony'&&!mutedAction)avatar.group.rotation.y=Math.PI
    if(m.sit||m.kind!=='train'&&!['platform','room'].includes(m.kind))avatar.poseDuo?.('sit',1,t,true)
    if(inside&&m.action==='swim'&&!mutedAction){
     avatar.group.rotation.x=Math.PI*.43;avatar.group.position.y+=.75+.09*Math.sin(t*5)

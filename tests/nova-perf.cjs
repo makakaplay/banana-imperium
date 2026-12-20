@@ -1,6 +1,7 @@
 const {chromium}=require('playwright')
 const fs=require('node:fs'),path=require('node:path')
 ;(async()=>{
+ fs.mkdirSync('qa/nova',{recursive:true})
  const {createRelay}=await import('../server/coop.mjs')
  const server=createRelay({root:path.resolve(process.argv[2]||'qa/check')}).listen(42192,'127.0.0.1')
  const browser=await chromium.launch({executablePath:process.env.BANANA_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-precise-memory-info']})

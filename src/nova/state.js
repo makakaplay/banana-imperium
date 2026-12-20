@@ -13,6 +13,27 @@ export const jobs=[
  ['Машинист',null,'drive'],['Фельдшер','med','sport'],['Патруль','police','drive'],
  ['Пожарный','fire','sport'],['Спасатель','rescue','sport'],['Энергетик','power','manage']
 ]
+// Each stop is checked on the host. A shift may continue across a save or a reconnect.
+export const shifts=[
+ ['Взять пассажира у гаража на автомобиле','terminal','Высадить у вокзала на автомобиле'],
+ ['Забрать пакет','tech','Доставить детали в магазин'],
+ ['Собрать заказ','mall','Передать товар на фуд-корт'],
+ ['Получить ингредиенты','cafe','Сдать блюдо в зале бистро'],
+ ['Взять поднос','vista','Подать заказ на крыше'],
+ ['Начать проверку линии','mill','Проверить выпуск в цехе'],
+ ['Подтвердить открытие дверей',null,''],
+ ['Взять аптечку','gym','Передать аптечку тренеру'],
+ ['Получить маршрут','pier','Завершить патруль на набережной'],
+ ['Взять рукав','works','Проверить гидрант на стройке'],
+ ['Взять спасательный круг','marina','Осмотреть буй у марины'],
+ ['Включить батарею','garage','Подключить гараж к сети']
+]
+export function shiftGoal(j){
+ if(!j)return null
+ const [name,base]=jobs[j.id],route=shifts[j.id]
+ const key=j.stage?route[1]:base
+ return {name,key,point:key?doors[sites[key].i]:null,action:route[j.stage?2:0],delay:key?(j.stage?12:0):16}
+}
 export const skillNames={drive:'Вождение',trade:'Торговля',fish:'Рыбалка',sport:'Спорт',cook:'Кулинария',manage:'Управление'}
 export const circuit=[[280,360],[360,360],[360,40],[40,40],[40,360],[280,360]].map(([x,z])=>pt(x,z))
 export const roomHeight=(v,f=0)=>v.key==='deep'?-7:v.key==='sky'?(f?186:153):v.key==='loft'?79+f*5:
@@ -41,7 +62,7 @@ function validMode(m){
  if(m===null)return true
  if(!obj(m))return false
  switch(m.kind){
- case 'room':return key(m.key)&&idx(m.floor,2)&&(!m.action||['sleep','cook','sit','dance','shower','watch','swim','hug'].includes(m.action))
+ case 'room':return key(m.key)&&idx(m.floor,2)&&(!m.action||['sleep','cook','sit','dance','shower','watch','swim','hug','balcony'].includes(m.action))
  case 'platform':return idx(m.l,2)&&lines[m.l].includes(m.id)
  case 'train':return idx(m.l,2)&&idx(m.k,4)&&idx(m.car,4)&&typeof m.sit==='boolean'
  case 'bus':return idx(m.l,2)
@@ -65,7 +86,7 @@ export function validCity(s){
     !Object.keys(skillNames).every(k=>number(a.skills[k]))||![a.rep,a.rev,a.meals,a.pairs,a.story,a.next].every(number)||
     !Object.values(a.lease).every(number)||!Object.values(a.chats).every(number)||!Number.isInteger(a.day)||
     a.shot&&(!key(a.shot.key)||!number(a.shot.at)||!idx(a.shot.score,101))||
-    a.job&&(!idx(a.job.id,jobs.length)||!number(a.job.start))||
+    a.job&&(!idx(a.job.id,jobs.length)||!number(a.job.start)||a.job.stage!==undefined&&!idx(a.job.stage,2)||a.job.id===6&&(!idx(a.job.train,4)||!idx(a.job.line,2)||a.job.stage))||
     a.challenge&&(!key(a.challenge.key)||!number(a.challenge.start))||
     a.race&&(!idx(a.race.i,circuit.length)||!number(a.race.start)))return false
  }
@@ -84,6 +105,7 @@ export function canFit(items,item,skip=-1){
  }
  const a=box(item)
  return Math.abs(a.x)+a.w<=6.8&&Math.abs(a.z)+a.d<=5.4&&!(Math.abs(a.x)<2&&a.z>3)&&
+ !(a.x-a.w< -6.06&&a.z+a.d>3.1)&&
  items.every((it,i)=>{const b=box(it);return i===skip||Math.abs(a.x-b.x)>=a.w+b.w||Math.abs(a.z-b.z)>=a.d+b.d})
 }
 export const profit=(f,t)=>f.staff?Math.min(f.stock,Math.floor(Math.max(0,t-f.since)/20)*f.staff):0
@@ -218,11 +240,11 @@ export function change(s,op,args,{role,position:p,peer,now:t,wallet,boat,fish=0}
   }else return refused()
   room.rev++;return ok('Интерьер сохранён')
  }
- if(op==='meal'&&home&&['food','tower','firm','hall'].includes(home.type)&&idx(id,3)){
+ if(op==='meal'&&home&&(home.type==='food'||home.type==='tower'&&!m.floor||home.key==='cafe'||home.type==='hall')&&idx(id,3)){
   if(!cost(dishes[id][1],dishes[id][0]))return poor()
   a.meals++;m.dish=id;m.action='sit';a.rev++;return ok('Заказ подан · '+dishes[id][0])
  }
- if(op==='use'&&home&&(['sit','dance'].includes(id)||isHome(home)&&['cook','sleep','shower','watch'].includes(id)||id==='swim'&&home.type==='pool'||id==='watch'&&home.type==='cinema')){
+ if(op==='use'&&home&&(['sit','dance'].includes(id)||isHome(home)&&['cook','sleep','shower','watch','balcony'].includes(id)||id==='swim'&&home.type==='pool'||id==='watch'&&home.type==='cinema')){
   if(id==='cook'){if(!cost(2,'Ингредиенты'))return poor();learn('cook');a.meals++}
   if(id==='swim'){learn('sport');m.since=t}
   if(id==='watch'&&isHome(home))s.rooms[home.key].tv=1
@@ -234,7 +256,9 @@ export function change(s,op,args,{role,position:p,peer,now:t,wallet,boat,fish=0}
  if(op==='decline'){s.invite=null;return ok('Отменено')}
  if(op==='accept'&&s.invite?.from===other&&home&&paired&&s.invite.key===home.key&&home.key===b.mode?.key&&s.invite.until>=t){
   for(const w of [a,b]){w.pairs++;w.mode.action=s.invite.act;w.rev++;if(s.invite.act==='cook'){w.skills.cook++;w.meals++}}
-  event('Вместе · '+home.name);s.invite=null;return ok('Время вдвоём')
+  const bonus=[a,b].some(w=>w.pairs===3)
+  if(bonus&&pay(60,'Три вечера вдвоём'))event('Парное задание · +60 ден.')
+  event('Вместе · '+home.name);s.invite=null;return ok(bonus?'Три вечера вдвоём':'Время вдвоём')
  }
  if(op==='clothes'&&idx(id,outfits.length)){
   if(!a.closet.includes(id)){if(home?.type!=='shop')return refused();if(!cost(24,outfits[id]))return poor();a.closet.push(id)}
@@ -271,12 +295,24 @@ export function change(s,op,args,{role,position:p,peer,now:t,wallet,boat,fish=0}
  }
  if(op==='job'&&idx(id,jobs.length)&&!a.job){
   if(id===6&&m?.kind!=='train')return fail('Займи место в поезде.')
-  a.job={id,start:t,train:id===6?m.k:0,line:id===6?m.l:0};return ok('Смена началась')
+  a.job={id,start:t,stage:0,train:id===6?m.k:0,line:id===6?m.l:0};return ok('Смена началась')
  }
  if(op==='finish'&&a.job){
-  const j=a.job,[name,k,skill]=jobs[j.id],rail=m?.kind==='train'&&m.k===j.train&&m.l===j.line&&train(m.l,m.k,t).open
-  if(t-j.start<(k?12:16)||(k?!(home?.key===k||!m&&near(p,doors[sites[k].i],8)):!rail))return fail('Доберись до цели и заверши смену.')
-  learn(skill);a.job=null;a.rep++;pay(32,name);return ok(name+' · +32 ден.')
+  const j=a.job,{name,key:k,point,delay}=shiftGoal(j),skill=jobs[j.id][2]
+  if(t-j.start<delay)return fail('Осталось '+Math.ceil(delay-t+j.start)+' с до проверки.')
+  if(!k){
+   if(m?.kind!=='train'||m.k!==j.train||m.l!==j.line||!train(m.l,m.k,t).open)return fail('Подтверди открытие дверей на следующей станции.')
+  }else{
+   if(j.id===0&&(m?.kind!=='auto'||cars[m.car].seats<2))return fail('Нужен автомобиль с пассажирским местом.')
+   if(home?.key!==k&&!((!m||m.kind==='auto')&&near(p,point,8)))return fail('Сначала доберись до цели.')
+   if(!j.stage){
+    j.stage=1;j.start=t
+    return ok(shiftGoal(j).action+' · '+sites[shiftGoal(j).key].name)
+   }
+   if((j.id===3||j.id===5)&&home?.key!==k)return fail('Войди в помещение для проверки.')
+  }
+  if(!pay(32,name))return fail('Казна заполнена.')
+  learn(skill);a.job=null;a.rep++;event('Смена · '+name);return ok(name+' · +32 ден.')
  }
  if(op==='cancel'){a.job=null;a.race=null;return ok('Задание отменено')}
  if(op==='race'&&m?.kind==='auto'&&m.car>0&&near(p,circuit[0],13)&&!a.race){

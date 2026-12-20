@@ -1,4 +1,8 @@
-# Banana Imperium — 2.9.0 Together Forever
+# Banana Imperium 4.0.0 — NOVARIUS
+
+Проект собирается из исходников и содержит локальную игровую версию. Реализация задания частичная. [Приёмка и ограничения](docs/QUALITY-4.md), [проверки](docs/TESTING-4.md), [производительность](docs/PERFORMANCE-4.md), [дальнейшие направления](FUTURE_ROADMAP.md).
+
+## Историческая запись 2.9.0 Together Forever
 
 [Руководство](docs/TOGETHER-FOREVER.md) · [Проверки](docs/results/TOGETHER-FOREVER-QA.md).
 
