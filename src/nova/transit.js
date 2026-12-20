@@ -13,29 +13,59 @@ function center(l,t){
 }
 export function track(l,t,side=1){
  const p=center(l,t),v=unit(center(l,t-.0001),center(l,t+.0001))
- const off=side*4.85*ease(clamp(Math.min(t,7-t)*2.1))
+ const row=stations[l]
+ const endDistance=Math.min(t*distance(row[0],row[1]),(7-t)*distance(row[6],row[7]))
+ const off=side*4.85*ease(clamp((endDistance-19)/49))
  return {...p,x:p.x+off*v.z,z:p.z-off*v.x,yaw:Math.atan2(v.x,v.z)}
 }
 export function offset(p,x,z){
  const c=Math.cos(p.yaw),s=Math.sin(p.yaw)
  return {...p,x:p.x+c*x+s*z,z:p.z-s*x+c*z}
 }
+// Both the civil works and the bogies use the same metre coordinate.
+const routes=new Map()
+function route(l,side){
+ const key=l+':'+side
+ if(routes.has(key))return routes.get(key)
+ const samples=[],marks=[]
+ let length=0
+ for(let i=0;i<=7*256;i++){
+  const p=track(l,i/256,side),last=samples.at(-1)
+  if(last)length+=Math.hypot(p.x-last.x,p.y-last.y,p.z-last.z)
+  samples.push({...p,length})
+  if(i%256===0)marks.push(length)
+ }
+ const value={samples,marks,length}
+ routes.set(key,value)
+ return value
+}
+export function railPoint(l,side,metres){
+ const {samples,length}=route(l,side)
+ if(metres<=0)return offset(samples[0],0,metres)
+ if(metres>=length)return offset(samples.at(-1),0,metres-length)
+ let lo=0,hi=samples.length-1
+ while(hi-lo>1){
+  const mid=(lo+hi)>>1
+  if(samples[mid].length<metres)lo=mid
+  else hi=mid
+ }
+ const a=samples[lo],b=samples[hi],f=(metres-a.length)/(b.length-a.length)
+ return {x:lerp(a.x,b.x,f),y:lerp(a.y,b.y,f),z:lerp(a.z,b.z,f),yaw:Math.atan2(b.x-a.x,b.z-a.z)}
+}
+export function railMarks(l,side){return route(l,side).marks}
 export function train(l,k,time){
  const f=(Math.max(0,time)/period+k*14/count)%14,j=Math.floor(f),sec=(f-j)*period
  const i=j<=7?j:14-j,dir=j<7?1:-1,next=i+dir
- const u=clamp((sec-dwell)/(period-dwell)),t=i+dir*ease(u),d=distance(stations[l][i],stations[l][next])
- const at=track(l,t,dir),door=clamp(Math.min(sec,dwell-sec)*1.6)
+ const u=clamp((sec-dwell)/(period-dwell)),t=i+dir*ease(u)
+ const marks=railMarks(l,dir),metres=lerp(marks[i],marks[next],ease(u))
+ const at=railPoint(l,dir,metres),door=clamp(Math.min(sec,dwell-sec)*1.6)
  const cars=Array.from({length:4},(_,n)=>{
-  const m=(n-1.5)*7.6
-  const p=track(l,t+m/d,dir)
-  if(i===0||i===7||next===0||next===7){
-   // The double track merges at a terminal. Do not shift the consist sideways while stopped.
-   if(t<.075||t>6.925)return offset(at,0,m)
-  }
-  return p
+  const m=metres+(n-1.5)*7.6
+  const p=railPoint(l,dir,m),a=railPoint(l,dir,m-2.7),b=railPoint(l,dir,m+2.7)
+  return {...p,yaw:Math.atan2(b.x-a.x,b.z-a.z),pitch:Math.atan2(b.y-a.y,distance(a,b)),metres:m}
  })
  return {...at,l,k,i,id:lines[l][i],next:lines[l][next],sec,t,dir,door,cars,
-  speed:6*u*(1-u)*d/(period-dwell),open:sec>=.6&&sec<dwell-.35,
+  speed:6*u*(1-u)*Math.abs(marks[next]-marks[i])/(period-dwell),open:sec>=.6&&sec<dwell-.35,
   wait:Math.max(0,dwell-sec),eta:period-sec}
 }
 export function departures(l,id,time){

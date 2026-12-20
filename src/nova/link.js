@@ -140,15 +140,17 @@ export function renderLink(b,k,game,data={}){
   if(m?.kind==='platform'){
    title(stops[m.id].name+' · '+lineNames[m.l])
    const list=departures(m.l,m.id,t)
-   for(const d of list.slice(0,3)){
+   note('Билет · 3 ден. Выбери направление для автоматической посадки. Ожидание продолжится на платформе.')
+   for(const d of list.filter((d,i)=>list.findIndex(x=>x.end===d.end)===i)){
     const r=row('До «'+stops[d.end].name+'» · '+(d.seconds>0?Math.ceil(d.seconds)+' с':d.ready?'двери открыты':'отправление'))
     if(d.ready)for(let i=0;i<4;i++)run(r,'Вагон '+(i+1),'train',d.k,i)
+    else button('Ждать и сесть',()=>api.waitForTrain(d.end),r,true)
    }
    const r=row()
    button('Ждать на платформе',api.close,r,true)
    if(m.id===4)run(r,'Пересесть · '+lineNames[1-m.l],'platform',4,1-m.l)
    run(r,'Лифт на улицу','out')
-   note('Билет стоит 3 ден. Закрой меню, чтобы продолжить движение времени в одиночной игре. В открытые двери можно войти клавишей E.')
+   note('E у открытых дверей — посадка вручную. Во время ожидания E отменяет автопосадку.')
   }else if(m?.kind==='train'){
    title('М'+(1+m.l)+' · вагон '+(m.car+1))
    note(api.status())

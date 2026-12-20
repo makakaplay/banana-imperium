@@ -48,7 +48,7 @@ export function createView({world,settings,scene,sea,avatar,partner,controller,c
  }
  let previewId='',object=null
  function frame({p,t,role,me,peer,s,wet,clock,daylight,ride,radio,preview,paused}){
-  const m=me.mode,under=!!m&&p.y<.45
+  const m=me.mode,under=m?.kind==='train'?p.y<2.66:!!m&&p.y<.45
   kit.night.value=1-daylight;kit.wet.value=wet
   sea.group.visible=!under
   interiorLight.intensity=under?1.95:m?.kind==='room'?.44:.12

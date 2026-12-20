@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {G,lines,tints,stations,stops,gates,near,clamp} from './atlas.js'
-import {track,platform,offset,train,count,departures} from './transit.js'
+import {railPoint,railMarks,platform,offset,train,count,departures} from './transit.js'
 import {plant,tree,white,steel,mint,blue,ink,gold,coral,leaf} from './kit.js'
 
 function station(kit,l,i){
@@ -94,10 +94,10 @@ function carriage(kit,l,index){
   b.ball(0,.66,d*3.52,3.31,1.95,2.18,white);b.glow(0,.96,4.47*d,1.61,.19,.26,c)
  }
  const mesh=b.finish()
- return {mesh,align(p,f){mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=p.yaw;for(const [door,d,side] of doors)door.position.set(1.65*d,1.29,side*(.4+f*.79))}}
+ return {mesh,align(p,f){mesh.position.set(p.x,p.y,p.z);mesh.rotation.set(-p.pitch,p.yaw,0,'YXZ');for(const [door,d,side] of doors)door.position.set(1.65*d,1.29,side*(.4+f*.79))}}
 }
 export function metro(kit,root,low=false){
- const elevated=kit.batch(),tunnel=kit.batch(),hall=new T.Group(),entrances=new Map(),vehicles=new Map()
+ const guideway=kit.batch(),elevated=kit.batch(),tunnel=kit.batch(),hall=new T.Group(),entrances=new Map(),vehicles=new Map()
  root.add(hall)
  for(const s of gates){
   const {x,z,id}=s,c=id===4?mint:id<8?tints[0]:tints[1]
@@ -116,28 +116,40 @@ export function metro(kit,root,low=false){
   const s=stations[l][i],hub=station(kit,l,i);hall.add(hub)
   entrances.set(l+':'+s.id,{hub,s,l})
   if(i===7)continue
-  for(const side of [-1,1])for(let j=0;j<36;j++){
-   const p=track(l,i+j/36,side),q=track(l,i+(j+1)/36,side)
-   const underground=(p.y+q.y)/2<G+.46
-   const b=underground?tunnel:elevated
+  for(const side of [-1,1]){
+   const marks=railMarks(l,side)
+   const start=i===0?(side===1?-19:19):marks[i]
+   const end=i===6?marks[7]+(side===1?19:-19):marks[i+1]
+   const steps=Math.ceil((end-start)/3)
+   for(let j=0;j<steps;j++){
+   const point=n=>railPoint(l,side,start+(end-start)*n/steps)
+   const p=point(j),q=point(j+1)
+   const underground=Math.min(p.y,q.y)<G+.46
+   const b=guideway
    const shift=(p,x,y)=>({...offset(p,x,0),y:p.y+y})
    b.beam(shift(p,0,-.83),shift(q,0,-.83),3.7,steel,'solid',.61)
    for(const k of [-1,1])b.beam(shift(p,k*1.18,-.46),shift(q,k*1.18,-.46),.18,tints[l],'lamp',.11)
+   if(j%2===0)b.box(p.x,p.y-.5,p.z,3.54,.12,.32,ink,p.yaw)
    if(underground){
+    const b=tunnel
     if(Math.hypot(p.x-s.x,p.z-s.z)<21||Math.hypot(q.x-stations[l][i+1].x,q.z-stations[l][i+1].z)<21)continue
-    if(j%3===0&&j>=4&&j<33)b.put('ring',p.x,p.y+1.33,p.z,5.5,5.3,4,steel,p.yaw)
+    if(j%3===0)b.put('ring',p.x,p.y+1.33,p.z,5.5,5.3,4,steel,p.yaw)
     for(const k of [-1,1])b.beam(shift(p,2.68*k,1.2),shift(q,2.68*k,1.2),.12,ink,'solid',5.3)
     b.beam(shift(p,0,3.78),shift(q,0,3.78),5.5,ink,'solid',.19)
-   }else if(j%5===0&&p.y>G+4&&roadClear(p)){
+   }else if(j%5===0&&p.y>G+1&&roadClear(p)){
     b.box(p.x,(p.y+G-1)/2,p.z,1.23,p.y-G-1,1.39,white,p.yaw)
    }
   }
  }
+ }
+ const rails=guideway.finish()
+ rails.name='NOVARIUS guideway'
+ root.add(rails)
  function roadClear(p){return Math.abs(Math.abs(p.x)%80-40)>10&&Math.abs(Math.abs(p.z+1110)%80-40)>10}
  const top=elevated.finish(),bottom=tunnel.finish();root.add(top,bottom)
  let last=-1,signs=[]
  function frame(p,t,m,under){
-  top.visible=!under||p.y>-3;bottom.visible=under||m?.kind==='train'
+  top.visible=!under||p.y>-3;bottom.visible=under||m?.kind==='train'||m?.kind==='platform'
   const stamp=[Math.floor(t/2),Math.floor(p.x/25),Math.floor(p.z/25),m?.id].join('|')
   if(stamp!==last){
    signs.forEach(o=>kit.free(o));signs=[];last=stamp

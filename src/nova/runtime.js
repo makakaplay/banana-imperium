@@ -10,7 +10,9 @@ function riding(m,time,role,walk,peer){
  switch(m.kind){
  case 'train':{
   const v=train(m.l,m.k,time),seat=m.sit
-  const p=offset(v.cars[m.car],seat?1.06:walk.x,seat?side*.44+1.79:walk.z)
+  const car=v.cars[m.car],along=seat?side*.44+1.79:walk.z
+  const p=offset(car,seat?1.06:walk.x,along*Math.cos(car.pitch))
+  p.y+=along*Math.sin(car.pitch)
   return {...p,yaw:p.yaw+(seat?-Math.PI/2:v.dir===1?0:Math.PI),y:p.y+.07,v}
  }
  case 'platform':{
@@ -39,6 +41,14 @@ export function createNovarius(o){
  const sync=citySync({coop,guest,team,raw,context:r=>({...o.context(r),now:time()}),persist:o.save,changed:o.changed})
  const who=()=>sync.state[role],current=()=>who().mode
  let view=null,pending=false,dead=false,lastRev=-1,lastMode=null,walk={x:0,z:0},speed=0,ride=null,refresh=0,nextCheck=0,mutedAction=false
+ let waiting=null
+ function waitForTrain(direction,car=1){
+  const m=current()
+  if(m?.kind!=='platform')return
+  waiting={direction,car}
+  close()
+  notify('Автопосадка · '+stops[direction].name+' · E отменить')
+ }
  let lastSent,rerender=false,overlay,failedUntil=0
  const active=()=>p.z< -500&&ground(p.x,p.z)>.1&&!o.aboard()
  const city=()=>!!current()||active()
@@ -71,7 +81,7 @@ export function createNovarius(o){
  }
  function reset(m){
   const old=lastMode
-  lastMode=m;lastRev=who().rev;speed=0;mutedAction=false
+  waiting=null;lastMode=m;lastRev=who().rev;speed=0;mutedAction=false
   walk={x:role==='host'?-.52:.52,z:m?.kind==='room'?5.7:0}
   if(!m){
    if(!old||o.aboard())return
@@ -110,7 +120,7 @@ export function createNovarius(o){
    walk={x:clamp(p.x-sites[m.key].x,-6,6),z:clamp(p.z-sites[m.key].z,-5,5)};mutedAction=true
   }
   const ref=m.kind==='room'?0:ride?.yaw??0
-  const a=m.kind==='train'?0:c.cameraYaw-ref
+  const a=m.kind==='train'?(ride?.v?.dir===-1?Math.PI:0):c.cameraYaw-ref
   const u=Math.sin(a)*forward-Math.cos(a)*right,v=Math.cos(a)*forward+Math.sin(a)*right
   const [w,d]=m.kind==='room'?[8.1,8.05]:m.kind==='platform'?[2.27,17]:[.46,3.1]
   const x=clamp(walk.x+dt*2.85*u,-w,w),z=clamp(walk.z+dt*2.85*v,-d,d)
@@ -139,6 +149,14 @@ export function createNovarius(o){
     }
    }
   }
+  if(waiting&&!paused&&m?.kind==='platform'&&sync.ready){
+   const next=departuresHere(m).find(d=>d.end===waiting.direction&&d.ready)
+   if(next){
+    const car=waiting.car
+    waiting=null
+    run('train',next.k,car)
+   }
+  }
   if(t>nextCheck&&sync.ready&&!o.aboard()){
    nextCheck=t+.44
    if(!m&&!who().visited.includes('port')&&(near(p,port,24)||near(p,marina,24)))run('arrival')
@@ -165,6 +183,7 @@ export function createNovarius(o){
   if(inv&&inv.from!==role&&inv.until>time()&&m?.key===inv.key)return 'Напарник приглашает · ответить'
   if(m?.kind==='platform'){
    const d=departuresHere(m)[0]
+   if(waiting)return 'Автопосадка · '+stops[waiting.direction].name+' · отменить'
    return d.ready?'Войти · до «'+stops[d.end].name+'»':'Табло и выход · N'
   }
   if(m?.kind==='train')return ride?.v?.open?'Выйти · '+stops[ride.v.id].name:m.sit?'Встать в вагоне':'Сесть у окна'
@@ -183,6 +202,7 @@ export function createNovarius(o){
   if(!city())return false
   if(m?.kind==='train')run(ride?.v?.open?'out':'seat')
   else if(m?.kind==='platform'){
+   if(waiting){waiting=null;notify('Автопосадка отменена');return true}
    const d=departuresHere(m)[0]
    if(d.ready)run('train',d.k,1);else open({tab:'metro'})
   }else if(m?.kind==='room'&&who().challenge?.key===m.key)run('play')
@@ -281,7 +301,7 @@ export function createNovarius(o){
   if(inbound&&p.z< -273)return {name:'Южный фарватер',x:target.shipX,z:-259}
   return null
  }
- const api={sync,role,run,step,bearing,post,prompt,interact,place,status,currentPoint,receive,extra,radio:0,preview:null,
+ const api={sync,role,run,waitForTrain,step,bearing,post,prompt,interact,place,status,currentPoint,receive,extra,radio:0,preview:null,
   checkpoint(){
     // A successful exit and its save may happen before the next animation frame.
     if(!current()&&lastMode){
