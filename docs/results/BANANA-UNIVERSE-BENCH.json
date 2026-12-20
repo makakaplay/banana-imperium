@@ -1,0 +1,452 @@
+{
+  "baseline": "c1d9671",
+  "chromium": "131.0.6778.0",
+  "startedUTC": "2026-12-17T17:28:30Z",
+  "finishedUTC": "2026-12-17T17:31:23Z",
+  "method": {
+    "startup": "Real production, fresh contexts, navigation FCP and New Game click through first WebGL frame including a synchronous 1px readback. Local uncompressed loopback server; transferSize includes browser transport accounting. World transfer is after network idle. No physical-device or remote-network inference.",
+    "frames": "VITE_QA=1 normal game, full RAF loop and 1px synchronous readback per frame after 7 warmups. Seed 941, viewport 640x400 DPR1, fixed resolution 1, adaptation off. Camera yaw and pose fixed per location. Draw counts include shadow/post passes observed at WebGL2; Three counters supplied separately. No production FPS inference."
+  },
+  "builds": {
+    "old": {
+      "files": 88,
+      "bytes": 5837527,
+      "fingerprint": "a12c373f5fddc69847db0bf9a9b9eab87a99a95736ddddc02096dd5429cbd158",
+      "byType": {
+        ".css": 103225,
+        ".glb": 3167940,
+        ".html": 443,
+        ".js": 2395975,
+        ".txt": 9090,
+        ".webp": 160854
+      },
+      "debugMarkers": [
+        "__banana",
+        "testSail"
+      ]
+    },
+    "new": {
+      "files": 90,
+      "bytes": 5938900,
+      "fingerprint": "dd1abd643fe806bfe68b59ef3af341105d038e18511cba40b94be710892f8bab",
+      "byType": {
+        ".css": 115448,
+        ".glb": 3167644,
+        ".html": 442,
+        ".js": 2495412,
+        ".txt": 9090,
+        ".webp": 150864
+      },
+      "debugMarkers": []
+    }
+  },
+  "summary": {
+    "old": {
+      "menuFcpMs": 99.79999999998836,
+      "clickToFrameMs": 2475.6,
+      "menuBodyBytes": 254869,
+      "includingWorldBodyBytes": 5216887,
+      "low": {
+        "frames": 60,
+        "medianMs": 103.05,
+        "p95Ms": 150.5,
+        "longFrames": 48,
+        "worstMs": 169.8,
+        "meanCalls": 120.35,
+        "meanTriangles": 156638.3,
+        "peakPostGcHeapBytes": 25821684,
+        "maxGeometries": 184,
+        "maxTextures": 31
+      },
+      "medium": {
+        "frames": 60,
+        "medianMs": 170.85,
+        "p95Ms": 242.7,
+        "longFrames": 50,
+        "worstMs": 287.5,
+        "meanCalls": 227.53333333333333,
+        "meanTriangles": 419241.63333333336,
+        "peakPostGcHeapBytes": 28345736,
+        "maxGeometries": 253,
+        "maxTextures": 36
+      }
+    },
+    "new": {
+      "menuFcpMs": 69.10000000000582,
+      "clickToFrameMs": 2513.7,
+      "menuBodyBytes": 263812,
+      "includingWorldBodyBytes": 5276398,
+      "low": {
+        "frames": 60,
+        "medianMs": 89.45,
+        "p95Ms": 143.7,
+        "longFrames": 48,
+        "worstMs": 163.4,
+        "meanCalls": 114.4,
+        "meanTriangles": 114385.1,
+        "peakPostGcHeapBytes": 26284248,
+        "maxGeometries": 172,
+        "maxTextures": 33
+      },
+      "medium": {
+        "frames": 60,
+        "medianMs": 179.55,
+        "p95Ms": 291.3,
+        "longFrames": 58,
+        "worstMs": 389,
+        "meanCalls": 219.53333333333333,
+        "meanTriangles": 379002.4,
+        "peakPostGcHeapBytes": 29287832,
+        "maxGeometries": 242,
+        "maxTextures": 38
+      }
+    }
+  },
+  "scenes": {
+    "low": {
+      "jungle": {
+        "old": {
+          "median": {
+            "ms": 146.9,
+            "calls": 126.0,
+            "triangles": 255852.0,
+            "threeCalls": 126.0,
+            "threeTriangles": 255852.0
+          },
+          "p95Ms": 169.8,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 117,
+            "textures": 26,
+            "programs": 34
+          }
+        },
+        "new": {
+          "median": {
+            "ms": 138.75,
+            "calls": 113.0,
+            "triangles": 179344.0,
+            "threeCalls": 113.0,
+            "threeTriangles": 179344.0
+          },
+          "p95Ms": 163.4,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 105,
+            "textures": 28,
+            "programs": 36
+          }
+        }
+      },
+      "sea": {
+        "old": {
+          "median": {
+            "ms": 28.6,
+            "calls": 21.0,
+            "triangles": 74605.0,
+            "threeCalls": 21.0,
+            "threeTriangles": 74605.0
+          },
+          "p95Ms": 39.9,
+          "longFrames": 0,
+          "memory": {
+            "geometries": 113,
+            "textures": 24,
+            "programs": 35
+          }
+        },
+        "new": {
+          "median": {
+            "ms": 25.85,
+            "calls": 21.0,
+            "triangles": 44701.0,
+            "threeCalls": 21.0,
+            "threeTriangles": 44701.0
+          },
+          "p95Ms": 44.3,
+          "longFrames": 0,
+          "memory": {
+            "geometries": 101,
+            "textures": 26,
+            "programs": 37
+          }
+        }
+      },
+      "market": {
+        "old": {
+          "median": {
+            "ms": 111.7,
+            "calls": 181.0,
+            "triangles": 210569.0,
+            "threeCalls": 181.0,
+            "threeTriangles": 210569.0
+          },
+          "p95Ms": 125.1,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 148,
+            "textures": 24,
+            "programs": 39
+          }
+        },
+        "new": {
+          "median": {
+            "ms": 126.9,
+            "calls": 170.0,
+            "triangles": 157893.0,
+            "threeCalls": 170.0,
+            "threeTriangles": 157893.0
+          },
+          "p95Ms": 143.7,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 131,
+            "textures": 26,
+            "programs": 41
+          }
+        }
+      },
+      "forum": {
+        "old": {
+          "median": {
+            "ms": 103.35,
+            "calls": 143.0,
+            "triangles": 123088.0,
+            "threeCalls": 143.0,
+            "threeTriangles": 123088.0
+          },
+          "p95Ms": 131.2,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 157,
+            "textures": 24,
+            "programs": 39
+          }
+        },
+        "new": {
+          "median": {
+            "ms": 88.2,
+            "calls": 141.0,
+            "triangles": 96102.0,
+            "threeCalls": 141.0,
+            "threeTriangles": 96102.0
+          },
+          "p95Ms": 103.5,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 144,
+            "textures": 26,
+            "programs": 41
+          }
+        }
+      },
+      "ostia": {
+        "old": {
+          "median": {
+            "ms": 89.45,
+            "calls": 131.0,
+            "triangles": 119031.0,
+            "threeCalls": 131.0,
+            "threeTriangles": 119031.0
+          },
+          "p95Ms": 99.3,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 184,
+            "textures": 31,
+            "programs": 42
+          }
+        },
+        "new": {
+          "median": {
+            "ms": 81.2,
+            "calls": 127.0,
+            "triangles": 93808.0,
+            "threeCalls": 127.0,
+            "threeTriangles": 93808.0
+          },
+          "p95Ms": 93.9,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 172,
+            "textures": 33,
+            "programs": 44
+          }
+        }
+      }
+    },
+    "medium": {
+      "jungle": {
+        "old": {
+          "median": {
+            "ms": 234.0,
+            "calls": 186.0,
+            "triangles": 552966.0,
+            "threeCalls": 135.0,
+            "threeTriangles": 347562.0
+          },
+          "p95Ms": 242.7,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 127,
+            "textures": 31,
+            "programs": 47
+          }
+        },
+        "new": {
+          "median": {
+            "ms": 261.15,
+            "calls": 166.0,
+            "triangles": 457758.0,
+            "threeCalls": 124.0,
+            "threeTriangles": 294216.0
+          },
+          "p95Ms": 389,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 123,
+            "textures": 33,
+            "programs": 55
+          }
+        }
+      },
+      "sea": {
+        "old": {
+          "median": {
+            "ms": 46.25,
+            "calls": 35.0,
+            "triangles": 203563.0,
+            "threeCalls": 24.0,
+            "threeTriangles": 109269.0
+          },
+          "p95Ms": 51,
+          "longFrames": 2,
+          "memory": {
+            "geometries": 125,
+            "textures": 28,
+            "programs": 49
+          }
+        },
+        "new": {
+          "median": {
+            "ms": 54.8,
+            "calls": 36.0,
+            "triangles": 190589.0,
+            "threeCalls": 25.0,
+            "threeTriangles": 92823.0
+          },
+          "p95Ms": 71.6,
+          "longFrames": 10,
+          "memory": {
+            "geometries": 121,
+            "textures": 30,
+            "programs": 56
+          }
+        }
+      },
+      "market": {
+        "old": {
+          "median": {
+            "ms": 235.89999999999998,
+            "calls": 377.0,
+            "triangles": 597380.0,
+            "threeCalls": 256.0,
+            "threeTriangles": 368261.0
+          },
+          "p95Ms": 287.5,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 185,
+            "textures": 27,
+            "programs": 52
+          }
+        },
+        "new": {
+          "median": {
+            "ms": 250.15,
+            "calls": 369.0,
+            "triangles": 551132.5,
+            "threeCalls": 248.0,
+            "threeTriangles": 338747.5
+          },
+          "p95Ms": 279.6,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 179,
+            "textures": 29,
+            "programs": 59
+          }
+        }
+      },
+      "forum": {
+        "old": {
+          "median": {
+            "ms": 170.85,
+            "calls": 310.0,
+            "triangles": 406538.0,
+            "threeCalls": 195.0,
+            "threeTriangles": 236601.0
+          },
+          "p95Ms": 184.5,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 219,
+            "textures": 29,
+            "programs": 54
+          }
+        },
+        "new": {
+          "median": {
+            "ms": 177.65,
+            "calls": 299.0,
+            "triangles": 361251.0,
+            "threeCalls": 188.0,
+            "threeTriangles": 217855.0
+          },
+          "p95Ms": 209.5,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 211,
+            "textures": 31,
+            "programs": 61
+          }
+        }
+      },
+      "ostia": {
+        "old": {
+          "median": {
+            "ms": 146.45,
+            "calls": 233.0,
+            "triangles": 367486.0,
+            "threeCalls": 168.0,
+            "threeTriangles": 213173.0
+          },
+          "p95Ms": 156.6,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 253,
+            "textures": 36,
+            "programs": 55
+          }
+        },
+        "new": {
+          "median": {
+            "ms": 151.35000000000002,
+            "calls": 229.0,
+            "triangles": 342860.0,
+            "threeCalls": 165.0,
+            "threeTriangles": 202520.0
+          },
+          "p95Ms": 192,
+          "longFrames": 12,
+          "memory": {
+            "geometries": 242,
+            "textures": 38,
+            "programs": 62
+          }
+        }
+      }
+    }
+  },
+  "errors": []
+}
