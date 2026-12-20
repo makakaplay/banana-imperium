@@ -1,0 +1,15 @@
+.rv-page{color:#372a25;background:#f8efd9;border:1px solid #caa869;border-radius:10px;padding:clamp(10px,2.1vw,20px)}
+.rv-page .rv-head{padding:16px 20px;overflow-wrap:anywhere;border-radius:6px;color:#ffe7b0;
+ background:repeating-linear-gradient(45deg,transparent 0 11px,#fbb85509 11px 12px),linear-gradient(112deg,#441f2c,#88393c);
+ box-shadow:inset 0 0 0 2px #321e21,inset 0 0 0 3px #ffd78388}
+.rv-page[data-venue^=ostia] .rv-head,.rv-page[data-venue$=Baths] .rv-head{background:linear-gradient(110deg,#13383d,#20686a)}
+.rv-page .rv-head small{letter-spacing:.085em;text-transform:uppercase;font-size:.7rem;font-weight:650;color:#ffdd9e}
+.rv-page .rv-head h3{margin:5px 0 0;color:#fff4db;font:600 clamp(21px,5vw,36px)/1.07 Georgia,serif}
+.rv-page .rv-tip{line-height:1.45;margin:13px 0;color:#564334}
+.rv-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr));gap:10px}
+.rv-page .rv-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:14px;background:#fffbef;border:1px solid #d7bc86;border-radius:5px}
+.rv-page .rv-stamp{display:grid;place-items:center;min-width:38px;height:38px;border:1px solid #b8935a;border-radius:50%;font:600 1.16rem Georgia,serif;color:#8b3840;background:#f6e8cd}
+.rv-page h4{margin:7px 0;color:#4e2728;font:600 1.18rem/1.12 Georgia,serif}
+.rv-page .rv-card p{color:#604d3b;line-height:1.4;margin:0 0 12px;font-size:.9rem}
+.rv-page .gold-button{min-height:44px;white-space:normal;line-height:1.24;margin-top:auto;overflow-wrap:normal;padding:8px 12px}
+@media(max-width:440px){.rv-page .rv-card{padding:10px}.rv-page .rv-stamp{position:absolute;right:9px;top:7px}.rv-page .rv-card h4{margin:2px 42px 12px 0}.rv-page .rv-card p{margin-right:32px}.rv-page .rv-card .gold-button{width:100%}}
