@@ -63,13 +63,15 @@ export function validTogetherCommand(op,args){
  for(const value of args)shape+=pairText(value)?'s':int(value,0,1e9)?'i':typeof value==='boolean'?'b':'?';
  return pairShapes[op].includes(shape)&&utf8.encode(JSON.stringify(args)).length<=800;
 }
-const requiresTurn=op=>op==='tycoon'||op==='living'||op==='roman'||op==='together';
+import {validCommand as validCityCommand} from './nova/state.js';
+const requiresTurn=op=>op==='nova'||op==='tycoon'||op==='living'||op==='roman'||op==='together';
 export const validTycoonCommand=(op,args)=>key(op)&&!reserved.has(op)&&Array.isArray(args)&&
  args.length>=1&&args.length<=10&&['shared','host','guest'].includes(args[0])&&
  args.every(v=>typeof v==='boolean'||typeof v==='string'&&v.length<=80&&!reserved.has(v)&&
    !/[\x00-\x1f]/.test(v)||typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=BALANCE.maxBalance);
 const operations=Object.freeze({
  together:a=>a.length===2&&a[0]!=='home.gesture'&&validTogetherCommand(a[0],a[1]),
+ nova:a=>a.length===2&&validCityCommand(a[0],a[1]),
  roman:a=>a.length===2&&validRomanCommand(a[0],a[1]),
  living:a=>a.length===2&&validLivingCommand(a[0],a[1]),
  tycoon:a=>a.length===2&&validTycoonCommand(a[0],a[1]),

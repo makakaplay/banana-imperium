@@ -1,0 +1,31 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {port,marina,bed,ground,doors,gates,blocks,G,stops,venues,roads,pt,roadDistance,lines,distance} from '../src/nova/atlas.js'
+import {train,departures,period,trip,taxiPath,pickup} from '../src/nova/transit.js'
+test('Shores, entries, bridge decks and foundations',()=>{
+ for(const item of [port,marina,...doors,...gates,...blocks])assert.equal(ground(item.x,item.z),G,item.name)
+ for(const p of [port,marina])assert.ok(bed(p.shipX,p.shipZ)<-2)
+ for(const p of [...blocks,...venues])assert.ok(roadDistance(p.x,p.z)>=15)
+ for(const [i,p] of blocks.entries())for(const other of blocks.slice(i+1))assert.ok(distance(p,other)>25)
+ assert.ok(venues.length+blocks.length>=300)
+ for(const z of roads)assert.equal(ground(160,pt(160,z).z),G)
+})
+test('Timetable, direction, dwell, geometry and reversal at both termini',()=>{
+ const seen=new Set()
+ for(const l of [0,1])for(let i=0;i<28;i++){
+  const t=i*period+2,v=train(l,0,t),s=stops[v.id]
+  assert.equal(v.open,true);assert.ok(distance(s,v)<5)
+  assert.equal(departures(l,v.id,t)[0].k,0)
+  assert.ok(departures(l,v.id,t)[0].ready)
+  assert.equal(v.cars.length,4)
+  assert.equal(train(l,0,t+6).open,false)
+  assert.equal(train(l,0,t+period).id,v.next)
+  seen.add(v.id)
+ }
+ assert.equal(seen.size,15);assert.deepEqual(lines.map(a=>a[4]),[4,4])
+ for(const level of [-1,0,1])assert.equal(stops.filter(s=>s.level===level).length,level===-1?7:4)
+})
+test('Taxi across two island bridges follows a continuous road',()=>{
+ const route=taxiPath(pickup(pt(-676,-165)),pickup(pt(676,96)))
+ for(let i=0;i<130;i+=.3){const p=trip(route,i);assert.equal(roadDistance(p.x,p.z),0)}
+})

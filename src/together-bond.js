@@ -10,7 +10,7 @@ const has=(r,k)=>typeof k==='string'&&Object.hasOwn(r,k);
 const nat=(n,min=0,max=1e9)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const clock=n=>Number.isFinite(n)&&n>=0&&n<=1e10;
 const text=(v,n)=>typeof v==='string'&&v.length<=n&&!/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/u.test(v);
-const pos=p=>Number.isFinite(p?.x)&&Math.abs(p.x)<970&&Number.isFinite(p?.z)&&Math.abs(p.z)<580;
+const pos=p=>Number.isFinite(p?.x)&&Math.abs(p.x)<970&&Number.isFinite(p?.z)&&p.z<580&&p.z>=-1750;
 const d=(a,b)=>Math.hypot(a?.x-b?.x,a?.z-b?.z);
 const yes=message=>({ok:true,message}),no=message=>({ok:false,message});
 const plot=id=>PLOTS.find(p=>p.id===id);
@@ -20,6 +20,7 @@ export const BOND_OPS=Object.freeze(['bond.ask','bond.reply','bond.cancel','bond
  'wedding.plan','wedding.start','wedding.step','wedding.end','wedding.move']);
 export const BOND_STATUS=Object.freeze({partners:'Напарники',couple:'Пара',engaged:'Помолвлены',married:'Женаты'});
 export const BOND_SHOPS=Object.freeze([
+ {id:'lira',kind:'flowers',name:'Цветы Лиры',x:705,z:-1040},
  {id:'garden',kind:'flowers',name:'Цветы · Поляна макак',x:-423,z:29.2},
  {id:'pearl',kind:'jewels',name:'Украшения · Лунная жемчужина',x:-412,z:31.25},
  {id:'flora',kind:'flowers',name:'Цветы · Сад Флоры',x:267,z:-8},
@@ -27,6 +28,7 @@ export const BOND_SHOPS=Object.freeze([
 ].map(Object.freeze));
 export const nearestBondShop=(p,kind)=>BOND_SHOPS.filter(x=>!kind||x.kind===kind).sort((a,b)=>d(p,a)-d(p,b))[0];
 export const WEDDING_PLACES=freeze([
+ ['lyra',{name:'Свадебная бухта · Лира',x:700,z:-1040}],
  ['beach',{name:'Пляж Изумрудной лагуны',x:-91,z:103}],
  ['hearts',{name:'Остров двух сердец',x:14,z:178}],
  ['villa',{name:'Сад виллы Августа',x:380,z:-65}],
@@ -37,7 +39,7 @@ export const WEDDING_PLACES=freeze([
 export const WEDDING_STYLES=freeze([
  ['simple','Рассвет',0,0xeee2c3,0x659380],['tropical','Тропики',8,0xeccd80,0x2d8363],
  ['roman','Римская классика',16,0xffe6bc,0x923e46],['floral','Цветущий сад',12,0xffd0ca,0xb96886],
- ['beach','Морской бриз',10,0xeff4dd,0x308b9b],['lantern','Тысяча огней',21,0xffcd6b,0x4c446b]
+ ['beach','Морской бриз',10,0xeff4dd,0x308b9b],['lantern','Тысяча огней',21,0xffcd6b,0x4c446b],['nova','Сады Лиры',4,0xffd5ec,0x337488]
 ].map(([id,name,price,trim,accent])=>[id,{name,price,trim,accent}]));
 export const WEDDING_TIMES=Object.freeze({any:'Когда захотим',morning:'Утро · 05–12',day:'День · 12–17',sunset:'Закат · 17–21',night:'Ночь · 21–05'});
 const windowAt=h=>h<5||h>=21?'night':h<12?'morning':h<17?'day':'sunset';

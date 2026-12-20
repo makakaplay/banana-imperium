@@ -1,5 +1,6 @@
 import {BALANCE, VESSELS, GRADES} from './economy-config.js';
 import {SITES,GOODS,RECIPES,capacity,shelfCapacity,total} from './tycoon-catalog.js';
+import {validCity} from './nova/state.js';
 const schema=2;
 export const MAX_HOME_BYTES=192*1024;
 export const MAX_TOGETHER_BYTES=96*1024;
@@ -176,6 +177,7 @@ function pinLegacy(storage,k,raw,previous,data){
 const slots=['normal','survey'];
 const keys=mode=>`banana-imperium/${slots.includes(mode)?mode:'normal'}`;
 function validateGameplay(o){
+ if(o.data.nova!==undefined&&(!validSaveTree(o.data.nova)||!validCity(o.data.nova)))throw Error('Повреждены данные NOVARIUS.');
  if(o.data.comfort!==undefined&&o.data.comfort!==1)throw Error('Неизвестная версия недвижимости и транспорта.');
  if(o.data.sweet!==undefined&&(!record(o.data.sweet)||o.data.sweet.v!==1||
     !record(o.data.sweet.build)||!record(o.data.sweet.life)||!validSaveTree(o.data.sweet)))throw Error('Неверные данные дома или версия формата.');

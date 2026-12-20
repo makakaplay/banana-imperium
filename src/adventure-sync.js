@@ -20,7 +20,7 @@ function ledger(raw,live=false){
 // are never used as the player pose. In particular you cannot race a rented
 // vessel by naming an unselected watercraft in a command.
 function safePose(p,ship){
- if(!p||!coord(p.x,940)||!coord(p.z,550)||!Number.isFinite(p.y)||p.y< -9||p.y>240)return null;
+ if(!p||!coord(p.x,940)||!coord(p.z,1750)||p.z>550||!Number.isFinite(p.y)||p.y< -9||p.y>240)return null;
  const aboard=p.aboard===true;
  if(aboard&&ship&&Math.hypot(p.x-ship.x,p.z-ship.z)>27)return null;
  const diving=!aboard&&p.diving===true&&p.y<-.9;

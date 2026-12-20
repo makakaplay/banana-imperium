@@ -108,7 +108,7 @@ const own=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);
 const finite=Number.isFinite,integer=Number.isSafeInteger;
 const bounded=(n,a,b)=>finite(n)&&n>=a&&n<=b;
 const int=(n,a,b)=>integer(n)&&bounded(n,a,b);
-const posOK=p=>p&&bounded(p.x,-940,940)&&bounded(p.z,-550,550);
+const posOK=p=>p&&bounded(p.x,-940,940)&&bounded(p.z,-1750,550);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const num=o=>Object.keys(o??{}).length;
 const other=role=>role==='guest'?'host':'guest';

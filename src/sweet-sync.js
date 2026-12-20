@@ -165,9 +165,9 @@ const size=value=>{
  const json=JSON.stringify(value);
  return encode.encode(json).length+(json.match(/[,:]/g)?.length??0);
 };
-const ledgerKeys=['sweet','adv','ty','lv','rm','tf'];
+const ledgerKeys=['sweet','adv','ty','lv','rm','tf','nv'];
 let budgetTurn=0,economyTurn=0;
-// Six independent ledgers may have a part in flight together. Pose, helm,
+// Seven independent ledgers may have a part in flight together. Pose, helm,
 // command and ACK always win; if a bulky pose leaves room for fewer parts,
 // rotate the deferred stream. A missing chunk is retransmitted until ACKed.
 function fitParts(trimmed){
@@ -182,7 +182,7 @@ function fitParts(trimmed){
  return trimmed;
 }
 export function fitSweetPacket(packet){
- if((!packet.sweet&&!packet.adv&&!packet.ty&&!packet.lv&&!packet.rm&&!packet.tf&&!packet.sharedEconomy)||size(packet)<=5950)return packet;
+ if((!packet.sweet&&!packet.adv&&!packet.ty&&!packet.lv&&!packet.rm&&!packet.tf&&!packet.nv&&!packet.sharedEconomy)||size(packet)<=5950)return packet;
  const trimmed={...packet};
  if(trimmed.sharedEconomy){
   // Same optional plant caches dropped by the team's existing packet budget.

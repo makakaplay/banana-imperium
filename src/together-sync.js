@@ -16,7 +16,7 @@ const actor=v=>v==='host'||v==='guest';
 const deny=message=>({ok:false,message});
 const balance=n=>Number.isSafeInteger(n)&&n>=0&&n<=BALANCE.maxBalance;
 const bounded=(n,size)=>Number.isFinite(n)&&Math.abs(n)<=size;
-const validPose=p=>!!p&&bounded(p.x,950)&&bounded(p.z,600)&&
+const validPose=p=>!!p&&bounded(p.x,950)&&bounded(p.z,1750)&&p.z<=600&&
  (p.y===undefined||Number.isFinite(p.y)&&p.y>=-80&&p.y<=540);
 const storageWarning='Не удалось сохранить «Вместе». Проверь свободное место и активную вкладку мира.';
 const chatLimit=10;
