@@ -9,9 +9,9 @@ import {roomHeight,circuit} from './state.js'
 import {soundtrack} from './voices.js'
 
 export function createView({world,settings,scene,sea,avatar,partner,controller,camera}){
- const low=settings.quality==='low',kit=prepare(),root=new T.Group()
+ const low=settings.quality==='low',kit=prepare(low),root=new T.Group()
  root.name='NOVARIUS'
- const city=outdoors(kit,root,low),rail=metro(kit,root),rooms=interior(kit,root),crowd=activity(kit,root,low)
+ const city=outdoors(kit,root,low),rail=metro(kit,root,low),rooms=interior(kit,root),crowd=activity(kit,root,low)
  const audio=soundtrack(settings)
  scene.add(root);world.setNovaGeometry(city.walls)
  const interiorLight=new T.HemisphereLight(0xfff9eb,0x829caa,0);root.add(interiorLight)
@@ -20,6 +20,10 @@ export function createView({world,settings,scene,sea,avatar,partner,controller,c
  for(const d of [-1,1])race.glow(d*5,2.7,0,.37,5.4,.37,gold)
  race.glow(0,5.4,0,10,.4,.4,mint)
  const goal=race.finish();root.add(goal)
+ const sled=kit.batch()
+ sled.box(0,-.06,0,1.97,.29,1.38,blue);sled.box(0,.39,-.56,1.94,.76,.19,coral)
+ for(const s of [-1,1])sled.box(s*.88,.24,0,.12,.43,1.32,white)
+ const cart=sled.finish();root.add(cart)
  const birds=[],show=[]
  for(let i=0;i<18;i++){
   const m=kit.batch()
@@ -48,8 +52,8 @@ export function createView({world,settings,scene,sea,avatar,partner,controller,c
   kit.night.value=1-daylight;kit.wet.value=wet
   sea.group.visible=!under
   interiorLight.intensity=under?1.95:m?.kind==='room'?.44:.12
-  city.frame(p,t,under,m?.kind==='room'?m.key:null)
-  rail(p,t,m,under);rooms(p,m,s,t)
+  city.frame(p,t,under,m?.kind==='room'?m.key:null,m,s.unloaded)
+  rail(p,t,m,under);rooms(p,m,s,t,me)
   crowd.frame({x:p.x,y:p.y,z:p.z,yaw:controller.yaw},t,me,peer,s,role,wet,clock,under)
   wear(role,avatar,me.wear)
   const other=role==='guest'?'host':'guest'
@@ -74,9 +78,13 @@ export function createView({world,settings,scene,sea,avatar,partner,controller,c
    camera.position.set(v.x,y+3.98,v.z+7.82);camera.lookAt(v.x,y+.1,v.z-1)
    camera.fov=88;camera.updateProjectionMatrix()
   }else if(camera.fov===88){camera.fov=63;camera.updateProjectionMatrix()}
+  cart.visible=m?.kind==='ride'&&m.key!=='park'&&!!ride
+  if(cart.visible){
+   cart.position.set(ride.x,ride.y+.17,ride.z);cart.rotation.y=ride.yaw
+  }
   const event=near(p,sites.forum,86)&&(clock>.73||Math.floor(t/60)%4===0)
   for(const [i,b] of birds.entries()){
-   b.visible=!under&&!m&&p.z< -500
+   b.visible=!under&&!m&&near(p,sites.terminal,170)
    if(b.visible){
     b.position.set(206+Math.sin(.21*t+i)*50,17+Math.sin(i+t*.57)*7,C+418+25*Math.cos(.18*t+i))
     b.rotation.y=t*.21+i;b.rotation.z=.31*Math.sin(t*4+i)

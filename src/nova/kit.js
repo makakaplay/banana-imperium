@@ -7,9 +7,11 @@ const geo={
  thin:()=>new T.CylinderGeometry(.5,.5,1,6)
 }
 const vector=new T.Object3D(),tone=new T.Color()
-export function kit(){
+export function kit(low=false){
  const shapes={},mats={},night={value:0},wet={value:0}
- const shape=k=>shapes[k]??=geo[k]()
+ const detail=low?{...geo,round:()=>new T.CylinderGeometry(.5,.5,1,10),
+  oval:()=>new T.SphereGeometry(.5,8,5),ring:()=>new T.TorusGeometry(.48,.024,4,22)}:geo
+ const shape=k=>shapes[k]??=detail[k]()
  function material(k){
   if(mats[k])return mats[k]
   const m=k==='lamp'?new T.MeshBasicMaterial({toneMapped:false}):new T.MeshStandardMaterial(
@@ -56,7 +58,7 @@ export function kit(){
    for(const [key,items] of Object.entries(data)){
     const [k,m]=key.split(' '),mesh=new T.InstancedMesh(shape(k),material(m),items.length)
     items.forEach(([matrix,c],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,tone.set(c))})
-    mesh.receiveShadow=m!=='lamp';mesh.computeBoundingSphere();parent.add(mesh)
+    mesh.userData.novaBatch=items.length>26;mesh.receiveShadow=m!=='lamp';mesh.computeBoundingSphere();parent.add(mesh)
    }
    return parent
   }

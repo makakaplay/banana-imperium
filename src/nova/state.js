@@ -19,7 +19,7 @@ export const roomHeight=(v,f=0)=>v.key==='deep'?-7:v.key==='sky'?(f?186:153):v.k
  v.key==='vista'?57:v.type==='hotel'?36:v.key==='condo'?48:3
 export const isHome=v=>['home','hotel'].includes(v?.type)
 export const roomDefault=()=>({items:[],paint:[0,1,0],light:1,shade:0,pet:0,tv:0,rev:0})
-const profile=()=>({mode:null,visited:[],stations:[],collection:[],skills:{drive:0,trade:0,fish:0,sport:0,cook:0,manage:0},
+const profile=()=>({mode:null,shot:null,visited:[],stations:[],collection:[],skills:{drive:0,trade:0,fish:0,sport:0,cook:0,manage:0},
  rep:0,closet:[],wear:[],fleet:[],job:null,challenge:null,race:null,day:-1,pairs:0,meals:0,story:0,
  chats:{},lease:{},history:[],best:{},next:0,rev:0})
 export const newCity=()=>({v:1,host:profile(),guest:profile(),deeds:{},firms:{},rooms:{},ops:[],ledger:[],invite:null,events:[]})
@@ -53,7 +53,7 @@ function validMode(m){
  }
 }
 export function validCity(s){
- if(!obj(s)||s.v!==1||!obj(s.deeds)||!obj(s.firms)||!obj(s.rooms)||!list(s.ops,64,x=>typeof x==='string'&&/^[a-f0-9]{24}$/.test(x))||
+ if(!obj(s)||s.unloaded!==undefined&&!number(s.unloaded)||s.v!==1||!obj(s.deeds)||!obj(s.firms)||!obj(s.rooms)||!list(s.ops,64,x=>typeof x==='string'&&/^[a-f0-9]{24}$/.test(x))||
   !list(s.events,36,e=>obj(e)&&number(e.time)&&typeof e.name==='string')||
   !list(s.ledger,28,e=>obj(e)&&roles.includes(e.role)&&Number.isSafeInteger(e.delta)&&typeof e.name==='string')||
   (s.invite!==null&&(!obj(s.invite)||!roles.includes(s.invite.from)||!number(s.invite.until)||!key(s.invite.key)||!['cook','hug','sleep','dance','watch'].includes(s.invite.act))))return false
@@ -64,6 +64,7 @@ export function validCity(s){
     !list(a.fleet,7,i=>idx(i,7))||!obj(a.lease)||!obj(a.chats)||!obj(a.skills)||!obj(a.best)||!Array.isArray(a.history)||
     !Object.keys(skillNames).every(k=>number(a.skills[k]))||![a.rep,a.rev,a.meals,a.pairs,a.story,a.next].every(number)||
     !Object.values(a.lease).every(number)||!Object.values(a.chats).every(number)||!Number.isInteger(a.day)||
+    a.shot&&(!key(a.shot.key)||!number(a.shot.at)||!idx(a.shot.score,101))||
     a.job&&(!idx(a.job.id,jobs.length)||!number(a.job.start))||
     a.challenge&&(!key(a.challenge.key)||!number(a.challenge.start))||
     a.race&&(!idx(a.race.i,circuit.length)||!number(a.race.start)))return false
@@ -132,6 +133,7 @@ export function change(s,op,args,{role,position:p,peer,now:t,wallet,boat,fish=0}
  }
  if(op==='seat'&&m?.kind==='train'){m.sit=!m.sit;return ok(m.sit?'У окна':'Можно ходить по вагону')}
  if(op==='out'&&m){
+  a.challenge=null
   if(m.kind==='train'){
    const car=train(m.l,m.k,t)
    if(!car.open)return fail('Выход после полной остановки.')
@@ -198,7 +200,8 @@ export function change(s,op,args,{role,position:p,peer,now:t,wallet,boat,fish=0}
   }
   if(roles.some(k=>s[k].mode?.key===id)||d.let&&op==='sell')return fail('Сначала освободи жильё.')
   if(op==='let'){d.let=!d.let;d.since=t;return ok(d.let?'Заселён арендатор':'Жильё свободно')}
-  pay(Math.floor(.7*v.cost),'Продажа жилья');delete s.deeds[id];delete s.rooms[id];return ok('Жильё продано')
+  if(!pay(Math.floor(.7*v.cost),'Продажа жилья'))return refused()
+  delete s.deeds[id];delete s.rooms[id];return ok('Жильё продано')
  }
  if(isHome(home)&&['decor','paint','device'].includes(op)){
   const room=s.rooms[home.key]
@@ -209,7 +212,7 @@ export function change(s,op,args,{role,position:p,peer,now:t,wallet,boat,fish=0}
    if(q===-1&&n<room.items.length)room.items.splice(n,1)
    else{
     const item=[q,x,z,r]
-    if(!idx(q,8)||!idx(r,4)||n>room.items.length||n===36||!Number.isInteger(x+z)||!canFit(room.items,item,n))return fail('Освободи место на сетке.')
+    if(!idx(q,8)||!idx(r,4)||n>room.items.length||n===36||!Number.isInteger(x)||!Number.isInteger(z)||!canFit(room.items,item,n))return fail('Освободи место на сетке.')
     room.items[n]=item
    }
   }else return refused()
@@ -217,11 +220,11 @@ export function change(s,op,args,{role,position:p,peer,now:t,wallet,boat,fish=0}
  }
  if(op==='meal'&&home&&['food','tower','firm','hall'].includes(home.type)&&idx(id,3)){
   if(!cost(dishes[id][1],dishes[id][0]))return poor()
-  a.meals++;m.action='sit';a.rev++;return ok('Заказ подан · '+dishes[id][0])
+  a.meals++;m.dish=id;m.action='sit';a.rev++;return ok('Заказ подан · '+dishes[id][0])
  }
  if(op==='use'&&home&&(['sit','dance'].includes(id)||isHome(home)&&['cook','sleep','shower','watch'].includes(id)||id==='swim'&&home.type==='pool'||id==='watch'&&home.type==='cinema')){
   if(id==='cook'){if(!cost(2,'Ингредиенты'))return poor();learn('cook');a.meals++}
-  if(id==='swim')learn('sport')
+  if(id==='swim'){learn('sport');m.since=t}
   if(id==='watch'&&isHome(home))s.rooms[home.key].tv=1
   m.action=id;a.rev++;return ok('Нажми направление, чтобы встать')
  }
@@ -243,7 +246,7 @@ export function change(s,op,args,{role,position:p,peer,now:t,wallet,boat,fish=0}
   let sum=0
   for(const [k,g] of Object.entries(GRADES)){sum+=stock[k]*Math.round(g.price*1.8);stock[k]=0}
   if(!sum||!pay(sum,'Бананы · разгрузка'))return fail('Трюм пуст или казна заполнена.')
-  learn('trade');a.rep++;if(a.story===3)a.story=4
+  s.unloaded=t;learn('trade');a.rep++;if(a.story===3)a.story=4
   return ok('Разгружено · +'+sum+' ден.')
  }
  if(op==='firm'&&here&&v.type==='firm'&&!firm&&['both',role].includes(n)){
@@ -291,9 +294,12 @@ export function change(s,op,args,{role,position:p,peer,now:t,wallet,boat,fish=0}
  if(op==='play'&&home?.type==='sport'&&t>=a.next){
   if(!a.challenge||a.challenge.key!==home.key){a.challenge={key:home.key,start:t};return ok('Попади в центр · E')}
   const score=Math.round((1-Math.abs(pulse(t,a.challenge.start,home.i)-.5)*2)*100)
-  a.challenge=null;a.next=t+2;learn('sport');a.best[home.key]=Math.max(a.best[home.key]??0,score)
+  a.shot={key:home.key,at:t,score};a.challenge=null;a.next=t+2;learn('sport');a.best[home.key]=Math.max(a.best[home.key]??0,score)
   if(score>=75)pay(8,home.name)
   return ok(score+' / 100'+(score>=75?' · +8 ден.':''))
+ }
+ if(op==='exhibit'&&home&&['museum','garden','fish'].includes(home.type)&&!a.collection.includes(home.key)){
+  add(a.collection,home.key);a.rep++;event('Экспонат · '+home.name);return ok('Добавлено в коллекцию')
  }
  if(op==='talk'&&idx(id,400)&&t>=(a.chats[id]??0)){
   a.rep++;a.chats[id]=t+60;return ok('Знакомство · репутация +1')

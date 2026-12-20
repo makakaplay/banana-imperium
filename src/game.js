@@ -808,7 +808,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
     world.height(driver.x,driver.z)>.15&&!world.solid(driver.x,driver.z,.48)){
    (outing.garage.parked??={})[seat.slot]=[driver.x,driver.z,driver.yaw];
   }
-  return {comfort:1,...(mode==='normal'&&isCampaign(albumScope)?{albumScope}:{}),player:controller.position.toArray(),boat:{x:boat.x,z:boat.z,yaw:boat.yaw,speed:boat.speed,aboard,vessel:boat.vessel,departure:boat.departure},yaw:controller.yaw,flags,treasures:[...treasures],economy:ec.snapshot(),...(!guest?{...(nova?{nova:nova.sync.snapshot()}:{}),sweet:sweet.state,adventure:outing,tycoon:tycoon.snapshot(),...(mode==='survey'?{}:{living:living.snapshot(),roman:roman.snapshot(),together:together.snapshot()})}:{})};
+  return {comfort:1,...(mode==='normal'&&isCampaign(albumScope)?{albumScope}:{}),player:nova?.checkpoint()??controller.position.toArray(),boat:{x:boat.x,z:boat.z,yaw:boat.yaw,speed:boat.speed,aboard,vessel:boat.vessel,departure:boat.departure},yaw:controller.yaw,flags,treasures:[...treasures],economy:ec.snapshot(),...(!guest?{...(nova?{nova:nova.sync.snapshot()}:{}),sweet:sweet.state,adventure:outing,tycoon:tycoon.snapshot(),...(mode==='survey'?{}:{living:living.snapshot(),roman:roman.snapshot(),together:together.snapshot()})}:{})};
  }
  function save(user=false){
   if(coop&&!coop.campaign){if(user)ui.notify('В этой комнате сохранение недоступно. Ведущему нужно обновить игру.');return false;}
@@ -1049,7 +1049,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   climate=explicit?null:climateFor(regionAt(x,z));
   weatherChoice=climate?.legacy??(explicit?settings.weather:'clear');
   if(gameFx?.update){
-   const sheltered=!!homes.inside(controller.position)||!!sweetScene.sheltered?.(controller.position)||!!currentVenue();
+   const sheltered=['room','train','bus','auto','taxi'].includes(nova?.person.mode?.kind)||!!homes.inside(controller.position)||!!sweetScene.sheltered?.(controller.position)||!!currentVenue();
    const env={scene,world,camera,renderer,sun,hemi,x,z,clock,time:t,region,climate,sheltered,weather:weatherChoice,settings:perf.environment??settings,speed:boat.speed,aboard,ride:transport.id,vessel:boat.vessel,motion:controller.state,free,paused,survey:mode==='survey'};
    const out=gameFx.update(dtPrev,env),daylight=out?.daylight??d;
    atmos=out;Object.assign(env,out,{daylight});illumination?.update?.(dtPrev,env);
@@ -1071,7 +1071,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
  function display(clock){
   const pos=controller.position, q=quests.list(ec.state,flags).find(r=>r.current);
   const x=pos.x,z=pos.z;const island=ISLAND_ROUTES.find(p=>Math.hypot((p.x-x)/p.rx,(p.z-z)/p.rz)<1.17);
-  const loc=nova.place()??regionName(pos)??homes.inside(pos)?.name??island?.name??(x< -133?'Великие джунгли':x>124?'Римская империя':aboard?'Открытое море':'Острова');
+  const loc=nova.place()??(aboard&&z< -220?'Северный пролив':null)??regionName(pos)??homes.inside(pos)?.name??island?.name??(x< -133?'Великие джунгли':x>124?'Римская империя':aboard?'Открытое море':'Острова');
   const hour=Math.floor(clock*24)%24,min=Math.floor(clock*1440)%60;
   const d=aboard?getPort(boat.x,boat.z,24):null;
   let prompt=aboard?(aboardAdventure()?.label??(d?'Пришвартоваться · '+d.name:(sea.findLanding?.(boat,9)?'Высадиться':shipAnimal()?.label??'')))
@@ -1081,7 +1081,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   if(duo?.busy)prompt='';
   const other=HARBORS[target?.id]??(boat.departure==='rome'?HARBORS.jungle:boat.departure==='jungle'?HARBORS.rome:Math.sin(boat.yaw)>=0?HARBORS.rome:HARBORS.jungle);
   if(target&&Math.hypot(target.x-x,target.z-z)<6)target=null;
-  const next=nova.goal??target??(nova.active?null:LANDMARKS.find(o=>o.id===q?.target));
+  const next=nova.goal??nova.bearing(target)??target??(nova.active?null:LANDMARKS.find(o=>o.id===q?.target));
   const distance=next?Math.round(Math.hypot(next.x-x,next.z-z)):0;
   let marker=null;
   if(next&&distance>5&&distance<340&&!free) {
@@ -1244,7 +1244,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   }
   const ground=world.height(pos.x,pos.z);contact.visible=!aboard&&!landType&&ground>0&&pos.y-ground<1.6;
   if(contact.visible){contact.position.set(pos.x,ground+.036,pos.z);contact.rotation.z=controller.yaw;contact.material.opacity=.9*Math.max(0,1-(pos.y-ground)*.52);}
-  avatar.update(paused?0:dt,{...controller.state,floor:romanVenues.romanRoomAt(pos.x,pos.z)?null:world.height,swimming:controller.state.swimming||!!romanVenues.romanInPool?.(pos.x,pos.z),speed:landSpeed,mode:aboard||landType||romanDrive?'boat':'foot',carrying:!aboard&&!landType&&!romanDrive&&(ec.count('bag')>0||!!handParcel()),boatSpeed:aboard?boat.speed:landSpeed});
+  avatar.update(paused?0:dt,{...controller.state,floor:romanVenues.romanRoomAt(pos.x,pos.z)?null:world.height,swimming:controller.state.swimming||nova.person.mode?.action==='swim'||!!romanVenues.romanInPool?.(pos.x,pos.z),speed:landSpeed,mode:aboard||landType||romanDrive?'boat':'foot',carrying:!aboard&&!landType&&!romanDrive&&(ec.count('bag')>0||!!handParcel()),boatSpeed:aboard?boat.speed:landSpeed});
   if(romanDrive)avatar.poseDuo?.('sit',1,activeTime(),true);
   const roomPose=romanVenues.romanVenuePose?.(roman.state.venues,tyRole,pos,activeTime());
   if(roomPose)romanVenues.applyVenuePose?.(avatar,roomPose,activeTime());

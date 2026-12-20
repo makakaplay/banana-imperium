@@ -1,3 +1,6 @@
+@media (pointer:fine) and (min-width:551px){
+ .hud:has(.ia-angler:not([hidden])) .universe-mini{bottom:calc(var(--bottom) + 115px)}
+}
 #game .edition{margin-bottom:1.5%;color:#96f4e3;letter-spacing:.42em}
 .nova-subtitle{color:#fae4b7;text-align:center;font:italic clamp(11px,1.9vh,17px) Georgia,serif;margin:0 0 5%;text-shadow:0 2px 6px #041e24}
 .nova-open{
@@ -26,7 +29,9 @@
 .nv-grid b{font:600 12px/1 system-ui;color:#398075;letter-spacing:.12em;text-transform:uppercase}
 .sheet .nv-title{font:600 clamp(17px,2.4vh,24px)/1.25 Georgia,serif;color:#173b48;margin:16px 0 11px}
 .sheet p.nv-note{font:400 14px/1.45 system-ui;color:#355360;margin:7px 0 12px;white-space:pre-line}
-.nv-graphic svg{width:100%;display:block;max-height:51vh}
+.nv-graphic svg{width:100%;display:block;max-height:53vh}
+.nv-graphic{overflow:auto;touch-action:pan-x pan-y pinch-zoom}
+@media(max-width:600px){.nv-graphic svg{min-width:590px;max-height:none}}
 .sheet .nv-search{width:100%;border:1px solid #82a89c;border-radius:6px;background:#fff;padding:.7em;color:#1b4545;margin:7px 0}
 .modal:has(.nv-design){justify-items:end;background:linear-gradient(90deg,transparent 58%,#10263170)}
 .modal:has(.nv-design) .sheet{width:min(320px,40vw)}

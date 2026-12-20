@@ -13,8 +13,8 @@ export function chart(metro=false,player=null,peer=null){
   const poly=[]
   for(let i=0;i<120;i++){
    const a=i/60*Math.PI,c=Math.cos(a),s=Math.sin(a)
-   let k=1.38
-   while(k>.1&&bed(x+c*w*k,z+s*h*k)<0)k-=.01
+   let k=w>200?1.19:1.04
+   while(k>.1&&(w>200&&Math.abs(c*w*k)>530||bed(x+c*w*k,z+s*h*k)<0))k-=.01
    poly.push(Math.round(x+c*w*k)+','+Math.round(z-C+s*h*k))
   }
   content+=draw('polygon',{points:poly.join(' '),fill:'#23575c',stroke:'#76ab98','stroke-width':5})

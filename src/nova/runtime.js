@@ -19,6 +19,10 @@ function riding(m,time,role,walk,peer){
  }
  case 'room':{
   const v=sites[m.key]
+  if(m.action==='swim'){
+   const phase=(time-(m.since??time))*.84
+   return {x:v.x+side*1.1,z:v.z+4.75*Math.cos(phase)-1,y:roomHeight(v)-.63,yaw:Math.sin(phase)>0?Math.PI:0}
+  }
   const at={sit:[side*.48,-2.67],sleep:[-5.7+side*.52,-6.45],hug:[-5.7+side*.3,-6.45],cook:[5+side*.5,-6],watch:[side*.6,-3],shower:[-7.3,4.5]}
   const [x,z]=at[m.action]??[walk.x,walk.z]
   return {x:v.x+x,z:v.z+z,y:roomHeight(v,m.floor)+(m.action==='sleep'||m.action==='hug'?.79:.02),yaw:Math.PI}
@@ -26,7 +30,7 @@ function riding(m,time,role,walk,peer){
  case 'bus':return offset(busAt(m.l,time),side*.51,.6)
  case 'taxi':return offset(trip(m.path,time-m.start,false,18,0),side*.48,0)
  case 'ride':return offset(attraction(sites[m.key],Math.min(time-m.start,24)),side*.44,0)
- case 'passenger':return peer&&Number.isFinite(peer.x+peer.z+peer.yaw)?{...peer,y:G}:null
+ case 'passenger':return peer&&peer.z< -500&&!peer.aboard&&Number.isFinite(peer.x+peer.z+peer.yaw)?{...peer,y:G}:null
  }
 }
 export function createNovarius(o){
@@ -80,7 +84,9 @@ export function createNovarius(o){
   if(m.kind==='auto'){c.snapCamera(c.yaw,.24,6.6);return}
   const dest=riding(m,time(),role,walk,coop?.peer)
   if(dest){
-   p.set(dest.x,dest.y,dest.z);c.yaw=dest.yaw;c.snapCamera(c.yaw,.2,3.8)
+   p.set(dest.x,dest.y,dest.z);c.yaw=dest.yaw
+   const side=m.kind==='platform'?(m.id===lines[m.l][0]||m.id===lines[m.l][7]?-1:departures(m.l,m.id,time())[0].dir):0
+   c.yaw+=side*1.12;c.snapCamera(c.yaw,.2,3.8)
   }
  }
  function drive(m,input,dt){
@@ -138,7 +144,7 @@ export function createNovarius(o){
    if(!m&&!who().visited.includes('port')&&(near(p,port,24)||near(p,marina,24)))run('arrival')
    if(m?.kind==='auto'&&who().race&&near(p,circuit[who().race.i],13))run('gate')
    if(m?.kind==='ride'&&t-m.start>=24||m?.kind==='taxi'&&ride?.done)run('out')
-   if(m?.kind==='passenger'&&!coop?.peer)run('out')
+   if(m?.kind==='passenger'&&(!coop?.peer||sync.state[other].mode?.kind!=='auto'))run('out')
   }
  }
  function currentPoint(){
@@ -234,15 +240,25 @@ export function createNovarius(o){
    }
    if(m.kind==='auto'||m.kind==='passenger'){
     const d=m.kind==='passenger'?.5:cars[m.car].seats>1?-.5:0
-    avatar.group.position.set(p.x+d*Math.cos(c.yaw),p.y+.36,p.z-d*Math.sin(c.yaw))
+    avatar.group.position.set(p.x+d*Math.cos(c.yaw),p.y+.27,p.z-d*Math.sin(c.yaw))
    }
    if(m.sit||m.kind!=='train'&&!['platform','room'].includes(m.kind))avatar.poseDuo?.('sit',1,t,true)
-   if(inside&&m.action&&!mutedAction){
+   if(inside&&m.action==='swim'&&!mutedAction){
+    avatar.group.rotation.x=Math.PI*.43;avatar.group.position.y+=.75+.09*Math.sin(t*5)
+   }else if(inside&&m.action&&!mutedAction){
     avatar.poseDuo?.(poses[m.action]??'sit',1,t,true)
     if(['sleep','hug'].includes(m.action))avatar.group.rotation.x=-Math.PI/2
    }
   }
   const peer=coop?.peer,u=state[other].mode
+  if(peer&&partner?.avatar&&u&&['auto','passenger'].includes(u.kind)){
+   const same=m&&['auto','passenger'].includes(m.kind)&&u.kind!==m.kind
+   const ref=same?p:peer,a=same?c.yaw:peer.yaw
+   const d=u.kind==='passenger'?.5:cars[u.car].seats>1?-.5:0
+   partner.avatar.group.position.set(ref.x+d*Math.cos(a),ref.y+.27,ref.z-d*Math.sin(a))
+   partner.avatar.group.rotation.y=a
+   partner.avatar.poseDuo?.('sit',1,t,false)
+  }
   if(peer&&partner?.avatar&&u&&m?.kind==='train'&&u.kind==='train'&&u.l===m.l&&m.k===u.k){
    const local=peer.nvWalk??[],q=riding(u,t,other,{x:clamp(local[0]/100||0,-.46,.46),z:clamp(local[1]/100||0,-3,3)})
    partner.avatar.group.position.set(q.x,q.y,q.z);partner.avatar.group.rotation.y=q.yaw
@@ -250,7 +266,25 @@ export function createNovarius(o){
   }
   view.frame({p,t,dt,paused,role,peer,me:who(),s:state,wet,clock,daylight,ride,radio:api.radio,preview:api.preview})
  }
- const api={sync,role,run,step,post,prompt,interact,place,status,currentPoint,receive,extra,radio:0,preview:null,
+ function bearing(target){
+  if(!target||!o.aboard())return null
+  const outbound=target.shipZ!=null,inbound=target.id==='jungle'||target.id==='rome'
+  if(outbound&&p.z> -258){
+   const x=o.boat.departure==='rome'?137:-154
+   return {name:'Северный фарватер',x,z:-275}
+  }
+  if(inbound&&p.z< -273)return {name:'Южный фарватер',x:target.shipX,z:-259}
+  return null
+ }
+ const api={sync,role,run,step,bearing,post,prompt,interact,place,status,currentPoint,receive,extra,radio:0,preview:null,
+  checkpoint(){
+    // A successful exit and its save may happen before the next animation frame.
+    if(!current()&&lastMode){
+     const q=lastMode.kind==='platform'?gates[lastMode.id]:['room','ride'].includes(lastMode.kind)?doors[sites[lastMode.key].i]:null
+     if(q)return [q.x,ground(q.x,q.z),q.z]
+    }
+    return p.toArray()
+  },
   get state(){return sync.state},get person(){return who()},get time(){return time()},get active(){return city()},
   get peer(){return coop?.peer},get npc(){return view?.npc()},get info(){return ride},get ready(){return sync.ready},
   get pose(){return p},get settings(){return settings},get boat(){return o.boat},

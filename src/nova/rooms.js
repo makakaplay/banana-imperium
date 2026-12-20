@@ -5,7 +5,7 @@ import {plant,furniture,white,steel,mint,blue,ink,gold,coral,leaf} from './kit.j
 
 export function interior(kit,root){
  let key='',node,anim=[],doorL,doorR
- function build(v,f,r){
+ function build(v,f,r,mode){
   const b=kit.batch(),a=district(v).tint,home=isHome(v)
   const accent=home?paint[r.paint[0]]:a,water=v.key==='deep'||v.type==='fish'
   b.box(0,-.16,0,18,.3,18,home?paint[r.paint[1]]:v.i%2?0xaac2bc:0xcfa780)
@@ -28,7 +28,17 @@ export function interior(kit,root){
    b.box(x,y,z,w,w*.56,.22,ink)
    if(r.tv||!home){
     b.glow(x,y,z+.13,w*.91,w*.48,.04,0x378592)
-    for(let i=0;i<7;i++){
+    if(v.type==='cinema'||home){
+     // Moving scenery and a rising sun are drawn inside the screen bezel.
+     const sun=kit.single('oval',gold,b.parent,'lamp')
+     sun.scale.set(.115*w,.115*w,.03)
+     anim.push(t=>sun.position.set(x+w*(.68*((t%22)/22)-.34),y+w*Math.sin(t/22*Math.PI)*.093,z+.17))
+     for(let i=0;i<18;i++){
+      const h=w*(.045+hash(i+6)*.19)
+      b.box(x+w*(i-8.5)*.05,y-w*.24+h/2,z+.19,.054*w,h,.04,i%2?blue:ink)
+      b.glow(x+w*(i-8.5)*.05,y-w*.245+.78*h,z+.24,.018*w,.017*w,.013,0xffd99d)
+     }
+    }else for(let i=0;i<7;i++){
      const line=kit.single('box',i%2?gold:mint,b.parent,'lamp')
      line.position.set(x+(i-3)*w*.11,y,z+.17);line.scale.set(.075*w,1,.03)
      anim.push(t=>line.scale.y=(.23+.16*Math.sin(2*t+i))*w)
@@ -58,6 +68,11 @@ export function interior(kit,root){
     b.round(x,.88,z,.48,.06,.48,white);b.ball(x,.98,z,.31,.22,.33,coral)
     b.put('thin',x,3.67,z,.04,1.39,.04,steel);b.ball(x,2.97,z,.75,.59,.75,gold,0,0,0,'lamp')
    }
+   if(mode.dish!==undefined){
+    const food=[0x8be4c6,gold,coral][mode.dish]
+    b.round(0,1.02,-4,.42,.3,.42,food)
+    for(const d of [-1,1])b.round(.47*d,1,-4,.21,.33,.2,0xa0e6ea)
+   }
    furniture(b,6,3,0,-2);kit.sign(b.parent,v.name,0,3.15,-7,7,a)
   }else if(v.type==='pool'){
    b.box(0,.04,-1,13,.1,12,0x319cbb)
@@ -77,10 +92,33 @@ export function interior(kit,root){
    for(const z of [-7,0,7])b.box(0,.12,z,12,.08,.09,white)
    if(v.key==='basket'){b.box(0,3,-7,3,1.6,.18,white);b.put('ring',0,2.55,-6.23,1.5,1.5,2,coral,0,0,1.57)}
    if(v.key==='tennis')b.box(0,.57,0,12,1.14,.12,steel,0,0,0,'clear')
-   if(v.key==='bowl')for(let i=-3;i<=3;i++)b.put('cone',i*.66,.63,-6+Math.abs(i)*.45,.44,1,.44,white)
+   if(v.key==='bowl')for(let i=-3;i<=3;i++){
+    const pin=kit.single('cone',white,b.parent);pin.scale.set(.44,1,.44)
+    anim.push((t,me)=>{
+     const hit=me.shot?.key==='bowl'&&me.shot.score>Math.abs(i)*18&&t-me.shot.at>1&&t-me.shot.at<3
+     pin.position.set(i*.66,hit?.3:.63,-6+Math.abs(i)*.45);pin.rotation.z=hit?1.5:0
+    })
+   }
+   if(v.key==='gym')for(let i=-2;i<=2;i++){
+    b.round(2*i,.79,-4,.15,1.6,.15,steel)
+    for(const d of [-1,1])b.round(2*i+d*.62,1.58,-4,.48,.21,.48,ink,0,1.57)
+   }
+   if(v.key==='arcade')for(let i=-2;i<=2;i++){
+    b.box(i*2.35,1.24,-5.51,1.9,2.48,1.43,ink);b.glow(i*2.35,1.66,-4.76,1.54,.99,.04,i%2?coral:mint)
+   }
    if(v.key==='football')for(const s of [-1,1]){b.box(2.4*s,1.4,-6,.12,2.8,.12,white);b.box(0,2.8,-6,5,.16,.12,white)}
    const ball=kit.single('oval',v.key==='basket'?coral:gold,b.parent)
-   ball.scale.setScalar(.52);anim.push(t=>ball.position.set(Math.sin(2*t)*4,.36+Math.abs(Math.sin(t*4)),0))
+   ball.scale.setScalar(v.key==='tennis'?.23:.52)
+   anim.push((t,me)=>{
+    const shot=me.shot?.key===v.key?me.shot:null
+    const u=shot?Math.min(1,(t-shot.at)/1.2):1
+    const miss=shot?(100-shot.score)*.049:0
+    const active=me.challenge?.key===v.key
+    const arc=v.key==='bowl'?0:v.key==='basket'?2.9:v.key==='gym'?1.5:1.75
+    if(active)ball.position.set(7*(pulse(t,me.challenge.start,v.i)-.5),.44,2.5)
+    else if(u<1)ball.position.set(miss*u,.42+4*arc*u*(1-u)+(v.key==='basket'?1.99*u:0),3-9*u)
+    else ball.position.set(0,.42,2.5)
+   })
   }else if(['show','cinema'].includes(v.type)){
    screen(0,2.3,-7,7.3)
    for(const z of [0,2,4])for(let i=-3;i<=3;i++)furniture(b,2,1.65*i,0,z,Math.PI)
@@ -104,13 +142,13 @@ export function interior(kit,root){
   const lamp=new T.PointLight(r.light?0xfff0cc:0x84b9ee,r.light?85:12,17);lamp.position.set(0,3.9,0);b.parent.add(lamp)
   node=b.finish();node.position.set(v.x,roomHeight(v,f),v.z);root.add(node)
  }
- return (p,m,s,t)=>{
+ return (p,m,s,t,me)=>{
   const v=m?.kind==='room'?sites[m.key]:null,r=s.rooms[v?.key]??roomDefault()
-  const next=v?[v.key,m.floor,r.rev].join('/'):''
-  if(next!==key){kit.free(node);anim=[];node=null;key=next;if(v)build(v,m.floor,r)}
+  const next=v?[v.key,m.floor,r.rev,m.dish].join('/'):''
+  if(next!==key){kit.free(node);anim=[];node=null;key=next;if(v)build(v,m.floor,r,m)}
   if(!node)return
   const dx=p.z-v.z>6?2.16:.75
   doorL.position.set(-dx,2.19,8.84);doorR.position.set(dx,2.19,8.84)
-  for(const fn of anim)fn(t)
+  for(const fn of anim)fn(t,me)
  }
 }

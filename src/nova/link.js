@@ -2,6 +2,16 @@ import {chart} from './chart.js'
 import {C,doors,port,marina,district,gates,stops,sites,lines,lineNames,venues,buses,cars,distance,near,pt,clamp} from './atlas.js'
 import {departures,busAt,pickup} from './transit.js'
 import {isHome,skillNames,furnishings,paint,outfits,jobs,achievements,stageNames,profit,rentDue,dishes,circuit,canFit} from './state.js'
+const greetings=[
+ 'К платформе ведёт бирюзовый лифт. На Центральной можно сменить линию.',
+ 'В гроте к западу от парка я видел золотую раковину.',
+ 'Загляни в «Батиаль». Иногда за стеклом собирается целая стая.',
+ 'На Лире виднее всего вечерний салют. Дорога на остров идёт по мосту.',
+ 'Старт гонки у порта. На велосипеде в поворотах проще.',
+ 'На фабрике принимают обычные бананы прямо из рюкзака.',
+ 'Здесь любят танцевать под струями «Аккорда».',
+ 'Восточнее купола строят аэропорт. Станцию открыли первой.'
+]
 const tabs={home:'Обзор',place:'Рядом',map:'Карта',metro:'Метро',vehicles:'Транспорт',realty:'Жильё',firms:'Бизнес',quests:'Задания',bank:'Банк',wardrobe:'Гардероб',sound:'Радио'}
 const categories={cook:'Готовить',sleep:'Сон',watch:'Смотреть ТВ',shower:'Душ',hug:'Уснуть в обнимку',dance:'Танец',sit:'Присесть',swim:'Плавать'}
 const services={med:'Доставить аптечку',police:'Закончить патруль',fire:'Проверить гидрант',rescue:'Осмотреть буй',power:'Включить батарею'}
@@ -55,6 +65,7 @@ export function renderLink(b,k,game,data={}){
  el('strong','',money.toLocaleString('ru')+' ден.',bar)
  const nav=box('nv-tabs')
  for(const [key,name] of Object.entries(tabs).slice(0,6))go(nav,name,key)
+ if(tab!=='home'&&!['place','map','metro','vehicles','realty'].includes(tab)&&tabs[tab])title(tabs[tab])
  if(!api.ready)note('Ожидание данных NOVARIUS от ведущего…')
  const inv=s.invite
  if(inv&&inv.from!==role&&inv.until>t){
@@ -154,7 +165,7 @@ export function renderLink(b,k,game,data={}){
   if(api.npc){
    const u=api.npc
    title(u.name+' · '+u.job)
-   note('«'+u.activity+'. '+(a.chats[u.id]?'Рад снова тебя видеть!':'Посмотри на фонтан у Центральной!')+'»')
+   note('«'+u.activity+'. '+(a.chats[u.id]?'Мы уже встречались! ':'')+greetings[(u.id+Math.floor(t/780))%greetings.length]+'»')
    if(t>=(a.chats[u.id]??0))run(row(),'Познакомиться','talk',u.id)
   }
   if(h?.bus!==undefined){
@@ -169,7 +180,7 @@ export function renderLink(b,k,game,data={}){
     title(h.name)
     const r=row('Трюм · '+game.ec.count('cargo')+' плодов')
     if(game.boatNear())button('Взойти на борт',game.board,r,true)
-    arrow(doors[sites.cargo.i],r);dest(row(),gates[14],'К метро')
+    dest(r,doors[sites.cargo.i],'Выгрузка');dest(row(),gates[14],'К метро')
    }else note('Подойди к вывеске, станции или причалу. Место появится здесь.')
    go(row(),'Карта города','map');return
   }
@@ -214,11 +225,16 @@ export function renderLink(b,k,game,data={}){
    dishes.forEach(([name,price],i)=>run(order,name+' · '+price,'meal',i))
   }
   if(v.type==='shop')go(r,'Витрина','wardrobe')
+  if(['museum','garden','fish'].includes(v.type)){
+   const labels={museum:'Раковина с северного рифа хранит рисунок древней береговой линии.',gallery:'Спектр меняется от зелёного до янтарного при повороте кристалла.',aqua:'Стаи солнечных рыб держатся у стекла на глубине семи метров.',eden:'Мятный лотос поглощает соль из воды и раскрывается к закату.',falls:'Вода каскада орошает шесть террас сада.'}
+   note(labels[id])
+   if(!a.collection.includes(id))run(r,'В коллекцию','exhibit')
+  }
   if(v.type==='sport'){
    note('Нажми E в момент, когда ромб окажется в центре шкалы. За 75 очков и выше полагается приз. Рекорд '+(a.best[id]??0)+'/100.')
    run(r,'Начать раунд','play')
   }
-  if(v.type==='pool')run(r,'В бассейн','use','swim')
+  if(v.type==='pool')run(r,'Проплыть дорожку','use','swim')
   if(v.type==='cinema')run(r,'Сеанс','use','watch')
   if(v.type==='show')run(r,'Танцевать','use','dance')
   if(v.type==='service'){
@@ -234,7 +250,10 @@ export function renderLink(b,k,game,data={}){
   dest(actions,port,'Морской вокзал');dest(actions,marina,'Марина')
   jump(actions,'Джунгли и Рим','map',{legacy:true})
   if(api.peer){dest(actions,{...api.peer,name:'Напарник'},'К напарнику');button('Поделиться местом',()=>game.together.shareHere(),actions)}
-  if(!api.active){
+  if(api.active){
+   const q=row('В обратный рейс')
+   for(const id of ['jungle','rome'])dest(q,game.mapData.HARBORS[id],game.mapData.HARBORS[id].name)
+  }else{
    note('Иди к причалу, сядь на корабль и держи курс на север. Обойди цепь островов с запада или востока, затем следуй к жёлтой метке. У причала сбрось скорость и нажми E.')
    const q=row()
    for(const id of ['jungle','rome'])dest(q,game.mapData.HARBORS[id],game.mapData.HARBORS[id].name)
@@ -298,7 +317,7 @@ export function renderLink(b,k,game,data={}){
   jump(row(),'Цвет и одежда макаки','wardrobe')
  }else if(tab==='quests'){
   title(stageNames[a.story]??'Свободное путешествие')
-  note('Репутация '+a.rep+' · Станции '+a.stations.length+'/15 · Тайники '+a.collection.length+'/4 · Вдвоём '+a.pairs)
+  note('Репутация '+a.rep+' · Станции '+a.stations.length+'/15 · Тайники '+a.collection.filter(k=>sites[k].type==='secret').length+'/4 · Вдвоём '+a.pairs)
   if(a.story<4)dest(row(),[port,gates[4],doors[0],doors[10]][a.story],'Следующая цель')
   if(a.day<Math.floor(t/780))run(row('Задание дня · 3 репутации за знакомство с городом'),'Обменять на 24 ден.','daily')
   title('Профессии')
@@ -314,6 +333,7 @@ export function renderLink(b,k,game,data={}){
   note(Object.entries(skillNames).map(([id,name])=>name+' '+(id==='fish'?api.fishing:a.skills[id])).join('  ·  '))
   title('Достижения')
   achievements(s,role,money).forEach(([name,won])=>note((won?'✓  ':'○  ')+name))
+  title('Коллекция');note(a.collection.map(k=>sites[k].name).join(' · ')||'Исследуй пещеры, сады и выставки.')
   title('Хроника города')
   s.events.slice(0,12).forEach(e=>note('День '+(1+Math.floor(e.time/780))+' · '+e.name))
  }else if(tab==='bank'){

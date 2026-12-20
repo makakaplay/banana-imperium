@@ -55,7 +55,9 @@ export const lines=[[0,1,2,3,4,5,6,7],[8,9,10,11,4,12,13,14]]
 export const lineNames=['Рубин','Лазурь']
 export const tints=['#f35458','#318dff']
 export const stations=lines.map((ids,l)=>ids.map(id=>({...stops[id],y:G+[ -12,1.35,12 ][stops[id].level+1]-(id===4&&l?7:0)})))
-export const gates=stops.map(s=>({...s,x:s.x+(s.id===14? -11:11),z:s.z+2,station:true}))
+// Street vestibules sit on sidewalks. Keep platform centres on the X.
+const entrances={2:[185,-176],6:[-215,222],7:[-334,345],10:[-245,-135],11:[-135,-78],12:[105,105],13:[217,265]}
+export const gates=stops.map(s=>({...s,...(entrances[s.id]?pt(...entrances[s.id]):{x:s.x+(s.id===14?-11:11),z:s.z+2}),station:true}))
 export const buses=[
  [[-360,-360],[40,-360],[280,-360],[280,-40],[280,280],[280,360],[-40,360],[-360,360],[-360,40]],
  [[200,360],[200,200],[-40,200],[-40,-40],[-280,-40],[-280,-120],[-680,-120],[-280,-120],[-280,-40],[-40,-40],[-40,200],[200,200]]
@@ -116,6 +118,12 @@ for(let x=-460;x<=460;x+=40)for(let z=-460;z<=460;z+=40){
  const category=n%8===0?'residence':n%10===1?'office':n%43===2?'hotel':'street'
  const tall=category!=='street'
  blocks.push({...p,n,d,r,category,w:17+5*r,h:tall?54+90*hash(n+9):8+hash(n+10)*(d<3?38:18),shape:Math.floor(hash(2*n+33)*5)})
+}
+// The marina and the resort have smaller seaside buildings with roof terraces.
+for(const [x,z] of [[-260,420],[-220,420],[-100,420],[-60,420],[60,420],[100,420],[260,420],[300,420]]){
+ const p=pt(x,z),n=blocks.length
+ if(ground(p.x,p.z)===G&&roadDistance(p.x,p.z)>=15&&!venues.some(v=>near(v,p,32))&&!gates.some(s=>near(p,s,25)))
+  blocks.push({...p,n,d:district(p).id,r:.4,category:x===-100?'hotel':'street',w:18,h:x===-100?61:11+4*(n%3),shape:n%3})
 }
 export const cars=[
  ['Скутер Zip',6,8,1,240],['Велосипед Velo',8,12,1,375],['Электробайк Arc',14,22,1,2250],

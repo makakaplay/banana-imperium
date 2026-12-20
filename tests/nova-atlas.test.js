@@ -1,13 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {port,marina,bed,ground,doors,gates,blocks,G,stops,venues,roads,pt,roadDistance,lines,distance} from '../src/nova/atlas.js'
-import {train,departures,period,trip,taxiPath,pickup} from '../src/nova/transit.js'
+import {port,marina,bed,ground,doors,gates,blocks,G,outside,stops,venues,roads,pt,roadDistance,lines,distance} from '../src/nova/atlas.js'
+import {train,track,departures,period,trip,taxiPath,pickup} from '../src/nova/transit.js'
 test('Shores, entries, bridge decks and foundations',()=>{
  for(const item of [port,marina,...doors,...gates,...blocks])assert.equal(ground(item.x,item.z),G,item.name)
  for(const p of [port,marina])assert.ok(bed(p.shipX,p.shipZ)<-2)
  for(const p of [...blocks,...venues])assert.ok(roadDistance(p.x,p.z)>=15)
  for(const [i,p] of blocks.entries())for(const other of blocks.slice(i+1))assert.ok(distance(p,other)>25)
- assert.ok(venues.length+blocks.length>=300)
+ assert.ok(venues.filter(v=>!outside(v)).length+blocks.length>=300)
+ for(const p of gates)assert.ok(roadDistance(p.x,p.z)>=14,p.name)
+ for(const p of blocks)for(const v of gates)assert.ok(distance(p,v)>15,v.name)
  for(const z of roads)assert.equal(ground(160,pt(160,z).z),G)
 })
 test('Timetable, direction, dwell, geometry and reversal at both termini',()=>{
@@ -24,6 +26,13 @@ test('Timetable, direction, dwell, geometry and reversal at both termini',()=>{
  }
  assert.equal(seen.size,15);assert.deepEqual(lines.map(a=>a[4]),[4,4])
  for(const level of [-1,0,1])assert.equal(stops.filter(s=>s.level===level).length,level===-1?7:4)
+})
+test('Surface tracks keep a clear corridor past towers and all venue lots',()=>{
+ for(const l of [0,1])for(let n=0;n<=700;n++)for(const d of [-1,1]){
+  const p=track(l,n/100,d)
+  if(p.y<1.6)continue
+  for(const v of [...blocks,...venues])assert.ok(distance(p,v)>14,[v.name||v.n,p.x,p.z].join(' '))
+ }
 })
 test('Taxi across two island bridges follows a continuous road',()=>{
  const route=taxiPath(pickup(pt(-676,-165)),pickup(pt(676,96)))

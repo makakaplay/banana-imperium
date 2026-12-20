@@ -96,7 +96,7 @@ function carriage(kit,l,index){
  const mesh=b.finish()
  return {mesh,align(p,f){mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=p.yaw;for(const [door,d,side] of doors)door.position.set(1.65*d,1.29,side*(.4+f*.79))}}
 }
-export function metro(kit,root){
+export function metro(kit,root,low=false){
  const elevated=kit.batch(),tunnel=kit.batch(),hall=new T.Group(),entrances=new Map(),vehicles=new Map()
  root.add(hall)
  for(const s of gates){
@@ -138,7 +138,7 @@ export function metro(kit,root){
  let last=-1,signs=[]
  function frame(p,t,m,under){
   top.visible=!under||p.y>-3;bottom.visible=under||m?.kind==='train'
-  const stamp=Math.floor(t/2)
+  const stamp=[Math.floor(t/2),Math.floor(p.x/25),Math.floor(p.z/25),m?.id].join('|')
   if(stamp!==last){
    signs.forEach(o=>kit.free(o));signs=[];last=stamp
    for(const s of gates)if(near(p,s,80))signs.push(kit.sign(root,'M   '+s.name,s.x,G+4.98,s.z+2.42,7,s.id<8?tints[0]:tints[1]))
@@ -147,10 +147,10 @@ export function metro(kit,root){
     signs.push(kit.sign(hub,'→ '+stops[d.end].name+'   '+(d.seconds>0?Math.ceil(d.seconds)+' с':'посадка'),0,2.3,-4,4.9,tints[l]))
    }
   }
-  for(const {s,hub,l} of entrances.values())hub.visible=near(p,s,230)&&(s.y>=G?!under:under&&Math.abs(p.y-s.y)<7)
+  for(const {s,hub,l} of entrances.values())hub.visible=near(p,s,low?150:230)&&(s.y>=G?!under:under&&Math.abs(p.y-s.y)<7)
   for(const l of [0,1])for(let k=0;k<count;k++){
    const v=train(l,k,t),key=l*count+k,inside=m?.kind==='train'&&m.k===k&&m.l===l
-   const show=inside||near(p,v,200)&&((v.y<G-.4)===under)
+   const show=inside||near(p,v,low?118:200)&&((v.y<G-.4)===under)
    let cars=vehicles.get(key)
    if(show&&!cars){
     cars=v.cars.map((_,i)=>carriage(kit,l,i));vehicles.set(key,cars)

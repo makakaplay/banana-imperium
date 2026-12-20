@@ -125,7 +125,7 @@ export async function connectCoop({
       // Never ship a whole save by mistake. Preserve basic motion even if an
       // optional shared-state expansion exceeds the configured server budget.
       const pose = {};
-      for (const k of ['x','y','z','yaw','speed','airborne','swimming','diving','aboard','mount','ride','seat','profile','duo','clock','campaign','teamVersion','homeVersion','teamWire','tyTurn','teamCommand','teamReply','helmInput','comfortFocus','comfortLock','tfV','tfSession','tfAck','tfNeed'])
+      for (const k of ['x','y','z','yaw','speed','airborne','swimming','diving','aboard','mount','ride','seat','profile','duo','clock','campaign','teamVersion','homeVersion','teamWire','tyTurn','teamCommand','teamReply','helmInput','comfortFocus','comfortLock','tfV','tfSession','tfAck','tfNeed','nvV','nvAck','nvNeed','nvWalk'])
         if (k in latest) pose[k] = latest[k];
       try {
         const json = JSON.stringify(pose);

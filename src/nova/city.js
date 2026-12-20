@@ -1,11 +1,11 @@
 import * as T from 'three'
-import {C,G,bed,ground,pt,boardwalks,blocks,roads,venues,doors,sites,outside,gates,stops,islands,hash,near,districts,roadDistance,buses} from './atlas.js'
+import {C,G,clamp,bed,ground,pt,boardwalks,blocks,roads,venues,doors,sites,outside,gates,stops,islands,hash,near,districts,roadDistance,buses} from './atlas.js'
 import {attraction} from './transit.js'
 import {tree,plant,white,steel,ink,gold,mint,blue,leaf,coral} from './kit.js'
 
 function terrain(parent,low){
  for(const [x,z,rx,rz] of islands){
-  const n=rx>200?(low?210:315):72
+  const n=rx>200?(low?180:315):72
   const mesh=new T.PlaneGeometry(rx*2+100,rz*2+108,n,n).rotateX(-Math.PI/2)
   const pos=mesh.attributes.position,colors=[],tone=new T.Color()
   for(let i=0;i<pos.count;i++){
@@ -18,7 +18,7 @@ function terrain(parent,low){
   }
   mesh.setAttribute('color',new T.Float32BufferAttribute(colors,3));mesh.computeVertexNormals()
   const ground=new T.Mesh(mesh,new T.MeshStandardMaterial({vertexColors:true,roughness:.92}))
-  ground.position.set(x,0,z);ground.receiveShadow=true;ground.userData.own=true;parent.add(ground)
+  ground.name='terrain-novarius';ground.position.set(x,0,z);ground.receiveShadow=true;ground.userData.own=true;parent.add(ground)
  }
 }
 function streets(b){
@@ -167,6 +167,16 @@ function landmark(b,v){
    if(k==='football')for(const s of [-1,1])b.put('ring',x,y+9,z,22,19,13,coral,0,s*.3,Math.PI/2)
    if(k==='power')for(let j=-1;j<2;j++)b.box(x+5*j,y+h+1.6,z,4.7,.3,12,blue,0,0,.21)
   }
+  if(k==='power'||k==='garage'){
+   for(const s of [-1,1])for(let i=-1;i<=1;i++){
+    b.box(x+i*5,y+h+1,z+4*s,4.74,.23,5.2,0x204c76,0,0,-.24)
+    for(let n=0;n<4;n++)b.glow(x+i*5,y+h+.42*n+.48,z+4*s+1.7*n-2.55,4.65,.054,.04,mint)
+   }
+   for(const s of [-1,1]){
+    b.box(x+6*s,y+1,z+11,1.1,2.2,1.1,blue)
+    b.glow(x+6*s,y+1.6,z+11.58,.8,.42,.13,mint)
+   }
+  }
   b.box(x,y+1.9,z+8.84,5.2,3.8,.4,ink)
   for(const s of [-1,1])b.glow(x+2.64*s,y+1.95,z+9.1,.15,3.9,.14,c)
   b.box(x,y+4.16,z+9.12,9.5,.38,4,white)
@@ -199,6 +209,14 @@ function landmark(b,v){
   b.box(x,y+10,z,42,.61,20,white);crane(b,x-10,z-17,25);crane(b,x+20,z+12,21)
   for(let n=0;n<14;n++)b.box(x-24+n*4,y+.85,z+13,3.8,1.7,.19,n%2?gold:ink)
   for(let n=0;n<5;n++)b.round(x-12+n*2.7,y+1,z+7,2,5,2,steel,0,0,1.57)
+  // Excavator and the unpaved strip north of the terminal.
+  b.box(x+15,y+1.55,z+6,4.7,1.9,3.8,gold)
+  b.box(x+16,y+3.2,z+6,2.15,1.72,3.1,blue)
+  for(const d of [-1,1])b.box(x+15,y+.62,z+6+1.65*d,5.1,1.24,.76,ink)
+  b.box(x+11.8,y+3,z+6,5.4,.61,.53,gold,0,-.8)
+  b.box(x+9,y+3,z+6,4.7,.48,.56,gold,0,1.21)
+  b.box(x+8,y+.77,z+6,1.7,1.24,2.21,ink)
+  for(let i=0;i<13;i++)b.box(x-74+i*6,y+.37,z-41,.35,.74,.35,gold)
  }else{
   b.round(x,y+.05,z,22,.12,22,white)
   if(k==='jets'){b.round(x,y+.23,z,16,.39,16,blue);b.round(x,y+.46,z,15,.1,15,0x57cde4)}
@@ -232,6 +250,22 @@ export function outdoors(kit,root,low){
   if(bed(x,z)===G&&roadDistance(x,z)>6)tree(base,x,G,z,5+hash(i)*5)
  }
  for(let j=0;j<2;j++)crane(base,188+j*12,C+454,17+j*4)
+ const lifts=[0,1].map(j=>{
+  const cable=kit.single('thin',ink,land),b=kit.batch()
+  b.box(0,0,0,5.6,2.4,2.38,j?blue:coral)
+  for(const z of [-1.22,1.22])for(let i=-5;i<=5;i++)b.box(i*.52,0,z,.06,2.3,.065,white)
+  b.box(0,1.4,0,5.73,.34,2.45,gold)
+  const unit=b.finish();land.add(unit)
+  return (time,stamp)=>{
+   const age=time-stamp-j*2,working=age>=0&&age<11
+   const u=working?age/11:(time/24+j*.5)%1
+   const reach=working?clamp((u-.22)*1.8):.5-.5*Math.cos(u*6.28)
+   const x=188+j*12+6.6-19.2*reach,top=G+13+j*4,z=C+454
+   const y=working?G+1.26+Math.min(1,u*4,(1-u)*4)*(8+j*3):top-4.9-Math.cos(6.28*u)*1.5
+   cable.position.set(x,(y+1.4+top)*.5,z);cable.scale.set(.092,top-y-1.4,.092)
+   unit.position.set(x,y,z)
+  }
+ })
  for(let i=0;i<18;i++)base.box(179+7*(i%3),G+1+2*Math.floor(i/9),C+435+3*(Math.floor(i/3)%3),6.5,2,2.8,[blue,coral,gold][i%3])
  for(const s of [-1,1])for(let i=0;i<7;i++)tree(base,240+s*6,G,C+429+i*6,5,true)
  land.add(base.finish())
@@ -248,13 +282,14 @@ export function outdoors(kit,root,low){
   const m=group.finish();land.add(m);moving.push(m)
  }
  let scan=0
- function frame(p,time,under,room){
-  for(const v of venues)buildings[v.key].visible=v.key!==room&&near(p,v,v.key==='sky'?1300:380)
+ function frame(p,time,under,room,mode,unloaded){
+  for(const v of venues)buildings[v.key].visible=v.key!==room&&near(p,v,v.key==='sky'?1300:low?235:380)
   land.visible=!under
   if(under)return
+  for(const lift of lifts)lift(time,unloaded)
   spray.scale.y=3+2*Math.sin(time*2.5)+Math.cos(time*4)
   for(const [i,m] of moving.entries()){
-   const q=attraction(sites.park,time+2.4*i);m.position.set(q.x,q.y,q.z)
+   const q=attraction(sites.park,time-(mode?.key==='park'?mode.start:0)+2.4*i);m.position.set(q.x,q.y-.24,q.z)
   }
   if(scan++%8)return
   for(const c of chunks.values()){
@@ -265,7 +300,7 @@ export function outdoors(kit,root,low){
   }
   for(const v of doors){
    if(!signs.has(v.key)&&near(p,v,92)){
-    const sign=kit.sign(land,v.name,v.x,G+(outside(v)?2.8:5.25),v.z+1,9.3,districts[v.i%12].tint)
+    const sign=kit.sign(land,v.name,v.x+(outside(v)?6.4:0),G+(outside(v)?3.85:5.25),v.z+1,outside(v)?5.9:9.3,districts[v.i%12].tint)
     signs.set(v.key,sign)
    }else if(signs.has(v.key)&&!near(p,v,132)){kit.free(signs.get(v.key));signs.delete(v.key)}
   }

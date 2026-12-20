@@ -272,7 +272,7 @@ export function createLayout(host,commands){
     const index=current?Array.from(body.querySelectorAll('button,input,select')).indexOf(current):-1;
     sheetTitle.textContent=name;modal.hidden=false;
     toast.classList.add('on-sheet');menu.inert=hud.inert=canvas.inert=true;
-    body.replaceChildren();delete body.dataset.panel;render(body,{e,button,icon});
+    body.replaceChildren();body.classList.remove('nv-design');delete body.dataset.panel;render(body,{e,button,icon});
     const id=body.dataset.panel||'about';sheet.dataset.panel=id;
     seal.replaceChildren();icon(seal,id==='dock'?'new':drawings[id]?id:'about');
     const hasMap=!!body.querySelector('svg.map');

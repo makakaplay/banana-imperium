@@ -210,8 +210,8 @@ export function bindSceneBudget(scene) {
   function visit(o){
     if(!o.visible)return;
     if(o.isLOD&&o.autoUpdate)o.update(camera);
-    if(o.isInstancedMesh && o.instanceColor && (o.name.startsWith('Jungle • ')||o.material?.userData.wind)){
-      // Rome kit and jungle flora only, not NPCs, fountains or FX.
+    if(o.isInstancedMesh && o.instanceColor && (o.userData.novaBatch||o.name.startsWith('Jungle • ')||o.material?.userData.wind)){
+      // Explicitly opted-in static batches only. Moving characters keep their own updates.
       if(o.count>0){
         if(o.material?.userData.wind)cover.consider(o);
         packets.push(o);
@@ -265,7 +265,7 @@ export function bindSceneBudget(scene) {
     cover.begin(view,cam);
     for(const child of root.children){
       if(!child.visible)continue;
-      if(child.name===ROME||child.name===JUNGLE||child.name===LAND)visit(child);
+      if(child.name===ROME||child.name===JUNGLE||child.name===LAND||child.name==='NOVARIUS')visit(child);
       else if(child.name===SEA){
         const m=cam.matrixWorld.elements;
         waterOrigin.makeTranslation(m[12],0,m[14]);
