@@ -111,6 +111,31 @@ export function renderLink(b,k,game,data={}){
    }
   }
  }
+ function graphic(rail){
+  const toolbar=row(rail?'Схема линий':'Острова и районы')
+  const frame=box('nv-graphic')
+  frame.tabIndex=0
+  frame.setAttribute('role','region')
+  frame.setAttribute('aria-label',rail?'Схема линий':'Карта островов')
+  frame.innerHTML=chart(rail,p,api.peer)
+  const focus=q=>{
+   frame.classList.add('nv-large')
+   zoom.textContent='Вся карта'
+   zoom.setAttribute('aria-pressed','true')
+   const u=clamp(.5+(q?.x??0)/1800),v=clamp(.5+((q?.z??C)-C)/1210)
+   frame.scrollLeft=frame.scrollWidth*u-frame.clientWidth*.5
+   frame.scrollTop=frame.scrollHeight*v-frame.clientHeight*.5
+  }
+  const zoom=button('Увеличить',()=>{
+   if(!frame.classList.contains('nv-large'))return focus(api.active?p:null)
+   frame.classList.remove('nv-large')
+   zoom.textContent='Увеличить';zoom.setAttribute('aria-pressed','false')
+   frame.scrollLeft=0;frame.scrollTop=0
+  },toolbar)
+  zoom.setAttribute('aria-pressed','false')
+  if(api.active)button('Где я',()=>focus(p),toolbar)
+  if(api.peer&&Math.abs(api.peer.z-C)<580)button('Напарник',()=>focus(api.peer),toolbar)
+ }
  function metro(){
   if(m?.kind==='platform'){
    title(stops[m.id].name+' · '+lineNames[m.l])
@@ -136,7 +161,7 @@ export function renderLink(b,k,game,data={}){
    const r=row(h.name)
    for(const l of [0,1])if(lines[l].includes(h.id))run(r,'Лифт · '+lineNames[l],'platform',h.id,l)
   }
-  box('nv-graphic').innerHTML=chart(true,p,api.peer)
+  graphic(true)
   for(const [l,ids] of lines.entries()){
    title('М'+(l+1)+' · '+lineNames[l])
    for(const id of ids){
@@ -257,7 +282,7 @@ export function renderLink(b,k,game,data={}){
   if(!isHome(v))run(r,'Присесть','use','sit')
  }
  function map(){
-  box('nv-graphic').innerHTML=chart(false,p,api.peer)
+  graphic(false)
   const actions=row()
   dest(actions,port,'Морской вокзал');dest(actions,marina,'Марина')
   jump(actions,'Джунгли и Рим','map',{legacy:true})

@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "width": 390,
+      "height": 844,
+      "visible": true,
+      "dimensions": [
+        390,
+        390,
+        844
+      ],
+      "count": 1,
+      "magnified": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "visible": true,
+      "dimensions": [
+        844,
+        844,
+        390
+      ],
+      "count": 1,
+      "magnified": true
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "visible": true,
+      "dimensions": [
+        360,
+        360,
+        740
+      ],
+      "count": 1,
+      "magnified": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "visible": true,
+      "dimensions": [
+        768,
+        768,
+        1024
+      ],
+      "count": 1,
+      "magnified": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "visible": true,
+      "dimensions": [
+        1024,
+        1024,
+        768
+      ],
+      "count": 1,
+      "magnified": true
+    }
+  ],
+  "errors": []
+}

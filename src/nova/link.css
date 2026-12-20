@@ -30,8 +30,10 @@
 .sheet .nv-title{font:600 clamp(17px,2.4vh,24px)/1.25 Georgia,serif;color:#173b48;margin:16px 0 11px}
 .sheet p.nv-note{font:400 14px/1.45 system-ui;color:#355360;margin:7px 0 12px;white-space:pre-line}
 .nv-graphic svg{width:100%;display:block;max-height:53vh}
-.nv-graphic{overflow:auto;touch-action:pan-x pan-y pinch-zoom}
-@media(max-width:600px){.nv-graphic svg{min-width:590px;max-height:none}}
+.nv-graphic{overflow:auto;touch-action:pan-x pan-y pinch-zoom;border-radius:12px;background:#0e3043}
+.nv-graphic.nv-large{height:clamp(168px,51dvh,530px);scrollbar-color:#75b5ac #0e3043}
+.nv-graphic.nv-large svg{width:1250px;min-width:1250px;max-width:none;max-height:none;height:auto}
+.nv-graphic:focus-visible{outline:3px solid #289383;outline-offset:3px}
 .sheet .nv-search{width:100%;border:1px solid #82a89c;border-radius:6px;background:#fff;padding:.7em;color:#1b4545;margin:7px 0}
 .modal:has(.nv-design){justify-items:end;background:linear-gradient(90deg,transparent 58%,#10263170)}
 .modal:has(.nv-design) .sheet{width:min(320px,40vw)}

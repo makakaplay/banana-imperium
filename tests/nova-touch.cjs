@@ -1,0 +1,51 @@
+// Exercise production HTML controls with Chromium touch events and a mobile viewport.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+;(async()=>{
+ const {createRelay}=await import('../server/coop.mjs')
+ const server=createRelay({localRooms:false,root:path.resolve(process.argv[2]||'dist')}).listen(42196,'127.0.0.1')
+ const browser=await chromium.launch({executablePath:process.env.BANANA_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
+ fs.mkdirSync('qa/nova',{recursive:true})
+ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'ru-RU'})
+ const errors=[],results=[]
+ page.setDefaultTimeout(30000)
+ page.on('pageerror',e=>errors.push(e.message))
+ try{
+  await page.addInitScript(()=>localStorage.setItem('banana-imperium/settings',JSON.stringify({quality:'low',resolution:.65,adaptive:false,post:'off',aa:'off',volume:0,miniMap:true})))
+  await page.goto('http://127.0.0.1:42196/?mode=normal')
+  const link=page.locator('.nova-open')
+  await link.waitFor({timeout:80000})
+  const tab=name=>page.locator('.nv-tabs').getByRole('button',{name,exact:true}).tap()
+  for(const [width,height] of [[390,844],[844,390],[360,740],[768,1024],[1024,768]]){
+   await page.setViewportSize({width,height})
+   await page.waitForTimeout(360)
+   const visible=await page.locator('.stick').isVisible()
+   await page.screenshot({path:'qa/nova/hud-'+width+'.png'})
+   await link.tap()
+   await page.locator('.nv-grid').waitFor()
+   await tab('Карта')
+   await page.locator('.nv-search').first().fill('Морской порт')
+   const count=await page.locator('.nv-list .nv-row').count()
+   assert.ok(count>=1)
+   await tab('Метро')
+   const zoom=page.locator('.sheet-body').getByRole('button',{name:'Увеличить',exact:true})
+   await zoom.tap()
+   const magnified=await page.locator('.nv-large').evaluate(el=>el.scrollWidth>el.clientWidth&&el.scrollHeight>el.clientHeight&&el.scrollLeft>0)
+   assert.ok(magnified)
+   const dimensions=await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth,innerHeight])
+   assert.ok(dimensions[1]<=dimensions[0])
+   await page.screenshot({path:'qa/nova/touch-'+width+'.png'})
+   await page.locator('.sheet-body').getByRole('button',{name:'Вся карта',exact:true}).tap()
+   await tab('Транспорт')
+   await page.locator('.sheet-head [aria-label="Закрыть"]').tap()
+   await page.locator('.nv-tabs').waitFor({state:'hidden'})
+   results.push({width,height,visible,dimensions,count,magnified})
+   console.log(JSON.stringify(results.at(-1)))
+  }
+  assert.deepEqual(errors,[])
+  fs.writeFileSync('qa/nova/touch.json',JSON.stringify({results,errors},null,2))
+ }catch(err){
+  await page.screenshot({path:'qa/nova/touch-failure.png'}).catch(()=>{})
+  throw err
+ }finally{await browser.close();server.close()}
+})().catch(err=>{console.error(err);process.exit(1)})
