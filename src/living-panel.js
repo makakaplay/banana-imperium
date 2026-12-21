@@ -1,3 +1,4 @@
+import {t,tr} from './i18n.js';
 import './living-panel.css';
 import {eventObjective} from './living-events.js';
 import {WILDLIFE} from './living-fauna-data.js';
@@ -37,7 +38,7 @@ function seasonLabel(climate){return climate?.seasonLabel??({bloom:'Цветен
 function countdown(seconds){
  const t=Math.max(0,Math.ceil(seconds));
  if(!t)return 'скоро';
- return t>130?Math.ceil(t/60)+' мин.':t+' с';
+ return t>130?tr('{0} мин.',Math.ceil(t/60)):tr('{0} с',t);
 }
 function common(b,k,api,tab,change){
  b.dataset.panel='living';
@@ -82,12 +83,12 @@ export function renderLivingPanel(b,k,api,data={}){
    art(p,item.festival?'event':'nature');
    k.e('small','lw-eyebrow',(item.festival?'Праздник':'Находка')+' · '+(REGION_LABELS[item.region]??item.region),p);
    k.e('h4','',item.name,p);text(p,item.description??'');
-   text(p,(o?.done?'Пройдено':o?.label??'Подойди к площадке, чтобы начать.')+' · до конца '+countdown(item.end-now),'lw-note');
+   text(p,t(o?.done?'Пройдено':o?.label??'Подойди к площадке, чтобы начать.')+' · '+tr('до конца {0}',countdown(item.end-now)),'lw-note');
    const a=k.e('div','lw-actions',undefined,p);
    button(a,o?.joined&&!o.done?'Отметить следующий шаг':'К месту события',()=>api.target({
     x:o?.x??item.x,z:o?.z??item.z,id:'living-'+item.id,name:item.name
    }),item.festival?'gold-button':'');
-   if(item.reward)text(p,'Награда: '+item.reward+' ден.','lw-note');
+   if(item.reward)text(p,tr('Награда: {0}',tr('{0} ден.',item.reward)),'lw-note');
   }
   title(b,'Праздники по календарю');
   const schedule=k.e('div','lw-timeline',undefined,b);
@@ -95,7 +96,7 @@ export function renderLivingPanel(b,k,api,data={}){
    const row=k.e('article','lw-slot',undefined,schedule);
    const stamp=k.e('div','lw-when',undefined,row);
    k.e('b','',localTime(item.start),stamp);
-   k.e('small','','через '+countdown(item.start-now),stamp);
+   k.e('small','',tr('через {0}',countdown(item.start-now)),stamp);
    k.e('strong','',item.name,row);k.e('span','',REGION_LABELS[item.region]??item.region,row);
   }
   title(b,'Доброе имя');

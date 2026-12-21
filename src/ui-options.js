@@ -1,3 +1,4 @@
+import {t,tr} from './i18n.js';
 import {CUSTOM_BINDINGS,assignBinding,normalizeBindings} from './universe-input.js';
 // Display defaults mirror performance.js and render-finish.js. Keep this table
 // independent of the WebGL renderer: the title-screen controls run before Three.
@@ -31,7 +32,7 @@ export function optionsUI(b,k,api){
    heading.focus({preventScroll:true});
    b.scrollTop+=heading.getBoundingClientRect().top-shortcuts.getBoundingClientRect().bottom-10;
   },shortcuts,'secondary');
-  jump.setAttribute('aria-label','К разделу «'+title+'»');
+  jump.setAttribute('aria-label',tr('К разделу «{0}»',t(title)));
  };
  const choice=(name,key,options)=>{
   const lab=k.e('label','',name,b),sel=k.e('select','',undefined,lab);
@@ -116,7 +117,7 @@ function bindControls(b,k,api){
    const btn=buttons.get(item.action);
    btn.textContent=keyLabel(assigned[item.action]||item.code);
    btn.setAttribute('aria-pressed','false');
-   btn.title=item.label+' · '+btn.textContent;
+   btn.title=t(item.label)+' · '+btn.textContent;
   }
  }
  for(const item of CUSTOM_BINDINGS){
@@ -125,9 +126,9 @@ function bindControls(b,k,api){
   const btn=k.button('',()=>{
    refresh();btn.focus({preventScroll:true});
    btn.textContent='…';btn.setAttribute('aria-pressed','true');
-   note.textContent='Нажми клавишу для действия «'+item.label+'». Tab для отмены.';
+   note.textContent=tr('Нажми клавишу для действия «{0}». Tab для отмены.',t(item.label));
   },row);
-  buttons.set(item.action,btn);btn.setAttribute('aria-label','Переназначить: '+item.label);
+  buttons.set(item.action,btn);btn.setAttribute('aria-label',tr('Переназначить: {0}',t(item.label)));
   btn.setAttribute('aria-describedby',note.id);
   btn.addEventListener('blur',()=>{
    if(btn.getAttribute('aria-pressed')==='true'){

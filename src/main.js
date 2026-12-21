@@ -1,3 +1,5 @@
+import {excludesNovarius,localWorldStorage} from './universe-storage.js';
+import {mountLocalization,prepareCatalog,t} from './i18n.js';
 import {createLayout,fmt} from './layout.js';
 import {createCoopSave,createWorldLibrary,isCampaign} from './save.js';
 import {normalizeBindings} from './universe-input.js';
@@ -14,7 +16,7 @@ const defaults={quality:recommendedQuality({coarse,threads:navigator.hardwareCon
 let settings={...defaults};
 try{settings={...settings,...JSON.parse(local()?.getItem(prefKey)||'{}')};}catch{}
 let app=null,loading=false,openPanel=null,active=false,begin=null;
-const storage=local();
+const {storage,notice:legacyNotice}=localWorldStorage(local());
 const coopSaves=createCoopSave(storage);
 const worldLibrary=createWorldLibrary(storage);
 const hasSave=()=>{try{return Boolean(storage?.getItem('banana-imperium/normal')||storage?.getItem('banana-imperium/normal/backup'));}catch{return false;}};
@@ -23,6 +25,8 @@ const ui=createLayout(document.getElementById('game'),{
  resume:()=>start('normal',true),load:()=>open('load'),survey:()=>start('survey',true),
  open,close,interact:()=>app?.interact(),build:()=>app?.startBuild()
 });
+mountLocalization(document.getElementById('game'),{storage,languageSelect:ui.languageSelect});
+if(legacyNotice)ui.notify(legacyNotice);
 ui.resume.disabled=!hasSave();
 function applyInterfaceSettings(){
  const root=document.getElementById('game'),visual=controlStyle(settings);
@@ -111,11 +115,17 @@ async function open(id,data={}){
 async function worldFile(file,format){
  if(!file||file.size>524288)throw Error('Выбери файл сохранения размером до 512 КБ.');
  const [{parseWorldFile,importWorldFile},{validateWorldHome},{validateWorldRome},{validateWorldTogether}]=await Promise.all([import('./sweet-sync.js'),import('./sweet-home.js'),import('./roman-sync.js'),import('./together-sync.js')]);
- const validateWorld=data=>validateWorldHome(data)&&validateWorldRome(data)&&validateWorldTogether(data);
- const text=await file.text(),info=parseWorldFile(text,validateWorld);
+ const validateWorld=data=>{
+  if(excludesNovarius(data))throw new Error('Для мира NOVARIUS нужна версия 4.0. Этот файл не изменён.');
+  return validateWorldHome(data)&&validateWorldRome(data)&&validateWorldTogether(data);
+ };
+ const text=await file.text();
+ let raw;try{raw=JSON.parse(text);}catch{}
+ if(excludesNovarius(raw))throw new Error('Для мира NOVARIUS нужна версия 4.0. Этот файл не изменён.');
+ const info=parseWorldFile(text,validateWorld);
  if(format==='coop'&&!info.campaign||format==='solo'&&info.campaign)throw Error(format==='coop'?'Это файл одиночного мира. Импортируй его через «Загрузить сохранение».':'Это мир на двоих. Импортируй его через «Играть вдвоём».');
  const existing=format==='coop'?coopSaves.load('host').world:hasSave();
- if(existing&&!confirm('Загрузить этот мир вместо текущего? Предыдущий останется в резервной копии.'))return false;
+ if(existing&&!confirm(t('Загрузить этот мир вместо текущего? Предыдущий останется в резервной копии.')))return false;
  if(existing&&worldLibrary.current(format==='coop'?'coop-host':'normal'))worldLibrary.archive(format==='coop'?'coop-host':'normal');
  importWorldFile(storage,text,validateWorld);ui.resume.disabled=!hasSave();
  ui.notify('Мир импортирован. Теперь выбери продолжение игры.');return true;
@@ -152,7 +162,7 @@ async function startRoom(role,code,resumeWorld=false){
  const saved=hosting?coopSaves.load('host'):null;
  if(hosting&&resumeWorld&&!saved?.world)throw new Error('Сохранённый мир не найден в этом браузере.');
  if(hosting&&!resumeWorld&&saved?.world){
-  if(!confirm('Начать новый мир на двоих? Текущий останется в списке сохранённых миров.'))return false;
+  if(!confirm(t('Начать новый мир на двоих? Текущий останется в списке сохранённых миров.')))return false;
   worldLibrary.archive('coop-host');
  }else if(hosting&&!resumeWorld&&saved?.warning&&!saved.world){
   throw new Error('Старый мир не читается. Прежде чем создавать новый, восстанови резервную копию.');
@@ -185,7 +195,8 @@ async function startRoom(role,code,resumeWorld=false){
 async function start(mode,wantsSave,coop=null,newName){
  if(loading)return;loading=true;close();if(ui.setLoading)ui.setLoading(true);else ui.notify('Готовлю экспедицию…');
  try {
-  if(!begin){const m=await import('./game.js');begin=m.createGame;}
+  if(!begin){const [m]=await Promise.all([import('./game.js'),prepareCatalog()]);begin=m.createGame;}
+  else await prepareCatalog();
   if(app){app.stop();app=null;}
   app=await begin({ui,mode,wantsSave,storage,settings,option,open,close,hasSave,coop,profile,newName,toMenu:()=>{const out=app;out?.save();active=false;close();ui.showGame(false);ui.setCrew?.(null);out?.stop();app=null;if(import.meta.env.DEV||import.meta.env.VITE_QA==='1')delete window.__banana;ui.resume.disabled=!hasSave();}});
   active=true;ui.showGame(true);ui.dismiss?.();if(app.warning)ui.notify(app.warning);if(coop?.campaign||mode==='normal')app.save();ui.canvas.focus({preventScroll:true});

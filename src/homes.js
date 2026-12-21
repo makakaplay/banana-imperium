@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 import * as T from 'three';
 import { Kit, seed, pick, at, between } from './jungle/kit.js';
 import { disposeRenderResources } from './render-resources.js';
@@ -509,8 +510,8 @@ function sign(scene,s){
  c.beginPath();c.rect(17,17,606,158);c.lineWidth=1;c.stroke();
  for(const x of [32,608]){c.fillStyle=palette[1];c.beginPath();c.arc(x,96,7,0,PI*2);c.fill();}
  c.textBaseline='middle';c.textAlign='center';c.fillStyle=palette[2];
- c.font='bold 47px Georgia, serif';c.fillText(s.sign,320,75,540);
- c.font='bold 24px sans-serif';c.fillStyle=palette[1];c.fillText(s.subtitle,320,132,540);
+ c.font='bold 47px Georgia, serif';c.fillText(t(s.sign),320,75,540);
+ c.font='bold 24px sans-serif';c.fillStyle=palette[1];c.fillText(t(s.subtitle),320,132,540);
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
  const material=new T.MeshStandardMaterial({map:texture,roughness:.74,emissive:0xcfb681,emissiveIntensity:.125,emissiveMap:texture});
  const plaque=new T.Mesh(new T.PlaneGeometry(1.86,.55),material);

@@ -1,3 +1,4 @@
+import {localeTag,tr} from './i18n.js';
 import './roman-panel.css';
 import {ROMAN_CITIES,ROMAN_CITY_LIST,ROMAN_DISTRICTS,ROMAN_PATHS} from './roman-places.js';
 import {VENUES} from './roman-venues.js';
@@ -22,7 +23,7 @@ function emblem(parent,id){
  svg(a,'circle',{cx:39,cy:34,r:30,fill:'currentColor',opacity:'.12'});
  svg(a,'path',{d:icons[id]??icons.rome,fill:'currentColor','fill-rule':'evenodd'});return a;
 }
-const coin=n=>(Math.round(n??0)).toLocaleString('ru-RU')+' ден.';
+const coin=n=>tr('{0} ден.',(Math.round(n??0)).toLocaleString(localeTag()));
 const elapsed=n=>Math.max(0,Math.ceil(n??0))+' с';
 const owners=new WeakMap();
 const categories={cafe:'Кафе',restaurant:'Рестораны',inn:'Гостиницы',baths:'Термы',theatre:'Театры',palace:'Дворец',shop:'Магазины',arena:'Арены',market:'Рынки',race:'Соревнования',park:'Сады',route:'Маршруты',city:'Города'};

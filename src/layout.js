@@ -1,4 +1,6 @@
 import './style.css';
+import './i18n-ui.css';
+import {LANGUAGES,localeTag,tr} from './i18n.js';
 import {CUSTOM_BINDINGS,normalizeBindings} from './universe-input.js';
 
 const e=(tag,cl,text,parent)=>{
@@ -13,9 +15,14 @@ const svg=(tag,attrs,parent)=>{
   for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
   parent.append(node);return node;
 };
-const setText=(el,str)=>{if(el.textContent!==str)el.textContent=str;};
-export const format=new Intl.NumberFormat('ru-RU');
-export const fmt=n=>format.format(Math.floor(n??0));
+const authoredText=new WeakMap();
+const setText=(el,str)=>{if(authoredText.get(el)!==str){authoredText.set(el,str);el.textContent=str;}};
+const numberFormats=new Map();
+export const fmt=n=>{
+ const lang=localeTag();
+ if(!numberFormats.has(lang))numberFormats.set(lang,new Intl.NumberFormat(lang));
+ return numberFormats.get(lang).format(Math.floor(n??0));
+};
 
 // Original engraved capitals: consistent logo even in an offline WebView.
 const letters={
@@ -175,8 +182,17 @@ export function createLayout(host,commands){
     if(key==='survey'){btn.setAttribute('aria-label','Режим осмотра');btn.title='Режим осмотра · отдельное сохранение';}
     secondary.append(btn);
   }
+  const languageControl=e('label','menu-language',undefined,menuInner);
+  e('span','','Язык',languageControl);
+  const languageSelect=e('select','',undefined,languageControl);
+  languageSelect.id='game-language';
+  for(const [code,label] of Object.entries(LANGUAGES)){
+    const o=e('option','',label,languageSelect);
+    o.value=code;o.lang=code;o.dir=code==='ar'?'rtl':'ltr';
+    o.dataset.noI18n='';
+  }
   const menuFoot=e('div','menu-foot',undefined,menu);
-  e('span','', 'Версия 3.0.0',menuFoot);
+  e('span','', 'Версия 3.0.1',menuFoot);
   const loading=e('div','casting-off',undefined,host);loading.hidden=true;loading.setAttribute('role','status');
   icon(loading,'new');e('span','','Готовлю экспедицию…',loading);e('i','',undefined,loading);
   function setLoading(flag){
@@ -254,7 +270,7 @@ export function createLayout(host,commands){
     if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();end?.focus();}
     else if(!ev.shiftKey&&document.activeElement===end){ev.preventDefault();first?.focus();}
   });
-  let tt,opener;
+  let tt,opener,currentPanelTitle,currentAccount;
   function notify(message){
     if(!message)return;
     toast.textContent=message;toast.classList.add('visible');
@@ -263,11 +279,11 @@ export function createLayout(host,commands){
   function panel(name,render,{keep=false}={}){
     const was=!modal.hidden,old=body.scrollTop;
     // Transactions re-open the same sheet. Keep its scroll and keyboard position.
-    keep=keep||(was&&sheetTitle.textContent===name);
+    keep=keep||(was&&currentPanelTitle===name);
     if(!was)opener=document.activeElement;
     const current=was&&body.contains(document.activeElement)?document.activeElement:null;
     const index=current?Array.from(body.querySelectorAll('button,input,select')).indexOf(current):-1;
-    sheetTitle.textContent=name;modal.hidden=false;
+    currentPanelTitle=name;sheetTitle.textContent=name;modal.hidden=false;
     toast.classList.add('on-sheet');menu.inert=hud.inert=canvas.inert=true;
     body.replaceChildren();delete body.dataset.panel;render(body,{e,button,icon});
     const id=body.dataset.panel||'about';sheet.dataset.panel=id;
@@ -298,7 +314,7 @@ export function createLayout(host,commands){
       const btn=shortcuts.get(action);
       if(btn){
         setText(btn.querySelector('kbd'),label);btn.setAttribute('aria-keyshortcuts',label);
-        btn.title=btn.getAttribute('aria-label')+' ('+label+')';
+        btn.title=tr('{0} ({1})',tr(options.find(([, ,id])=>id===action)?.[1]??btn.getAttribute('aria-label')),label);
       }
     }
     setText(interactKey,keyLabels.interact);setText(tf,keyLabels.special);
@@ -323,9 +339,9 @@ export function createLayout(host,commands){
     weatherName.hidden=!model.weatherLabel;setText(weatherName,model.weatherLabel??'');
     setText(quest,model.quest??'');
     const joint=Number.isFinite(model.personalMoney);
-    setText(coins,fmt(model.money)+(joint?' общ.':' ден.'));
-    const account=joint?'Общий торговый счёт: '+fmt(model.money)+' ден. Личный: '+fmt(model.personalMoney)+' ден.':'Денарии: '+fmt(model.money);
-    if(money.title!==account){money.title=account;money.setAttribute('aria-label',account);}
+    setText(coins,tr(joint?'{0} общ.':'{0} ден.',fmt(model.money)));
+    const account=joint?tr('Общий торговый счёт: {0} ден. Личный: {1} ден.',fmt(model.money),fmt(model.personalMoney)):tr('Денарии: {0}',fmt(model.money));
+    if(currentAccount!==account){currentAccount=account;money.title=account;money.setAttribute('aria-label',account);}
     setText(items,fmt(model.count)+' / '+fmt(model.capacity));
     const bearing=Number.isFinite(model.bearing);
     if(bearing){
@@ -344,14 +360,16 @@ export function createLayout(host,commands){
     setText(interactKey,keyLabels.interact+(extraKey?' / '+keyLabels.vehicle:''));
     setText(interactText,remap(promptText.replace(/ · E(?: \/ V)?$/,'')));
     td.hidden=!model.canDive&&!model.canLeapOff;
-    tv.hidden=!(/\bV\b/.test(model.prompt)||/^Водитель|^Пассажир/.test(model.ship));
+    tv.hidden=!(/\bV\b/.test(model.prompt)||model.vehicleSeat);
     hud.classList.toggle('extra-touch',!td.hidden||!tv.hidden);
-    td.setAttribute('aria-label',model.canLeapOff?'Спрыгнуть в воду':'Нырнуть');
-    tj.setAttribute('aria-label',model.diving?'Всплыть':'Прыжок');
+    const descendLabel=tr(model.canLeapOff?'Спрыгнуть в воду':'Нырнуть');
+    if(td.getAttribute('aria-label')!==descendLabel)td.setAttribute('aria-label',descendLabel);
+    const jumpLabel=tr(model.diving?'Всплыть':'Прыжок');
+    if(tj.getAttribute('aria-label')!==jumpLabel)tj.setAttribute('aria-label',jumpLabel);
     air.hidden=!model.canDive&&!model.diving;
     if(!air.hidden){
      const n=Math.max(0,Math.ceil(model.air||0));airBar.max=model.maxAir||24;airBar.value=n;
-     setText(airLabel,model.recoveringAir?'Подъём на поверхность…':model.diving?'Воздух · '+n+' с · ↑ '+keyLabels.jump:'Нырнуть · '+keyLabels.descend+' / ↓');
+     setText(airLabel,model.recoveringAir?'Подъём на поверхность…':model.diving?tr('Воздух · {0} с · ↑ {1}',n,keyLabels.jump):tr('Нырнуть · {0} / ↓',keyLabels.descend));
     }
     ship.hidden=!model.ship;setText(ship,remap(model.ship));
     marker.hidden=!model.marker;
@@ -364,7 +382,7 @@ export function createLayout(host,commands){
     menu.hidden=v;hud.hidden=!v;canvas.tabIndex=v?0:-1;
     if(!v){photo.hidden=true;photo.replaceChildren();}
   }
-  return {canvas,menu,hud,photo,resume,display,panel,setLoading,notify,dismiss:()=>toast.classList.remove('visible'),hidePanel,get panelOpen(){return !modal.hidden;},
+  return {canvas,menu,hud,photo,resume,languageSelect,display,panel,setLoading,notify,dismiss:()=>toast.classList.remove('visible'),hidePanel,get panelOpen(){return !modal.hidden;},
     showGame,setBindings,duoFx(action){
       const type=action??'';if(duoFx.dataset.action===type)return;
       duoFx.dataset.action=type;

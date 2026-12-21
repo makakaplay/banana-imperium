@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 // A market, an open workshop, small ports and market gardens built like the
 // existing shipyards: one merged relief per layer, no mesh per nail or bottle.
 import * as T from 'three';
@@ -58,8 +59,8 @@ function sign(root,top,sub,color,x,y,z,w,h,angle=0){
  g.fillStyle='#'+shade.getHexString();g.fillRect(0,0,640,148);
  g.lineWidth=3;g.strokeStyle=fg;g.strokeRect(7,7,626,134);
  g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
- g.font='bold 49px Georgia, serif';g.fillText(top,320,54,578);
- g.font='bold 28px sans-serif';g.fillText(sub.toUpperCase(),320,107,586);
+ g.font='bold 49px Georgia, serif';g.fillText(t(top),320,54,578);
+ g.font='bold 28px sans-serif';g.fillText(t(sub).toUpperCase(),320,107,586);
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  const sign=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false}));
  sign.position.set(x,y,z);sign.rotation.y=angle;sign.name='Вывеска · '+top;root.add(sign);return sign;

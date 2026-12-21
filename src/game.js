@@ -1,3 +1,4 @@
+import {t,tr} from './i18n.js';
 import * as T from 'three';
 import {createController} from './engine.js';
 import {createWorld,START,HARBORS,LAND,LANDMARKS,landSample} from './world.js';
@@ -431,7 +432,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
     controller.mode='passenger';controller.yaw=remote.yaw;
     controller.position.set(remote.x,remote.y,remote.z);
     controller.snapCamera?.(remote.yaw,.24,Math.max(3,controller.distance));
-    ui.notify('Ты пассажир. Управляет '+remote.profile.name+'. Выйти: E или V.');
+    ui.notify(tr('Ты пассажир. Управляет {0}. Выйти: E или V.',remote.profile.name));
     return true;
    }
    const target=!transport.mounted&&transport.interaction(controller.position);
@@ -892,7 +893,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   if(d?.id==='jungle'&&flags.land&&ec.state.stats.manualSales>0)flags.return=true;
   if(cooperative)landing={id:++landingSeq,x:ground.x,z:ground.z};
   gameFx?.cue?.('board');save();
-  return {ok:true,message:d?'Пришвартовано: '+d.name:'Высадка на остров.'};
+  return {ok:true,message:d?tr('Пришвартовано: {0}',t(d.name)):'Высадка на остров.'};
  }
  function executeTeam(op,args,p,commandId){
   if(!p)return {ok:false,message:'Нет данных о напарнике.'};
@@ -948,7 +949,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
    return result;
   });
  }
- function targetSet(p){target=p;ui.notify('Цель: '+p.name);}
+ function targetSet(p){target=p;ui.notify(tr('Цель: {0}',t(p.name)));}
  function gotoMark(id){const p=LANDMARKS.concat(sweetLandmarks,companyLandmarks).find(o=>o.id===id);if(p)targetSet(p);closeUI();}
  function tele(p){
   if(mode!=='survey')return;
@@ -1070,7 +1071,7 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   const loc=regionName(pos)??homes.inside(pos)?.name??island?.name??(x< -133?'Великие джунгли':x>124?'Римская империя':aboard?'Открытое море':'Острова');
   const hour=Math.floor(clock*24)%24,min=Math.floor(clock*1440)%60;
   const d=aboard?getPort(boat.x,boat.z,24):null;
-  let prompt=aboard?(aboardAdventure()?.label??(d?'Пришвартоваться · '+d.name:(sea.findLanding?.(boat,9)?'Высадиться':shipAnimal()?.label??'')))
+  let prompt=aboard?(aboardAdventure()?.label??(d?tr('Пришвартоваться · {0}',t(d.name)):(sea.findLanding?.(boat,9)?'Высадиться':shipAnimal()?.label??'')))
    :free?'':landPassenger?'Выйти с пассажирского места · E / V':transport.mounted?(romanActivities?.nearest(pos)?.label??transport.near(pos)):interactionAt(pos)?.label??'';
   if(romanDrive)prompt=romanDrive.stage==='arrived'?'Выйти на остановке':'';
   if(duo?.busy)prompt='';
@@ -1082,15 +1083,19 @@ export async function createGame({ui,mode,wantsSave,storage,settings,option,open
   if(next&&distance>5&&distance<340&&!free) {
    const point=new T.Vector3(next.x,Math.max(1,world.height(next.x,next.z))+2.6,next.z).project(camera);
    if(point.z>0&&point.z<1&&Math.abs(point.x)<.92&&Math.abs(point.y)<.8){
-    marker={x:(point.x+1)*50,y:(1-point.y)*50,label:distance+' м'};
+    marker={x:(point.x+1)*50,y:(1-point.y)*50,label:tr('{0} м',distance)};
    }
   }
   miniMap.update({x,z,yaw:controller.yaw,goal:next,partner:coop?.peer,show:settings.miniMap===true&&!free&&!paused});
   ui.display({build:!!availablePlot(),place:loc,weatherLabel:climate?.label,time:`${String(hour).padStart(2,'0')}:${String(min).padStart(2,'0')}${mode==='survey'?' · ОСМОТР':''}`,quest:mode==='survey'?'Свободный осмотр мира':q?.title??'Свободная торговля',money:ec.state.money,personalMoney:coop?sweet.state.life.purse[tyRole]??0:undefined,count:ec.count('bag'),capacity:ec.capacity('bag'),prompt,
-   marker, canLeapOff:!!swimExitPoint(),air:controller.state.air, maxAir:controller.maxAir, diving:controller.state.diving, canDive:controller.state.swimming&&world.height(x,z)<-1.55, recoveringAir:controller.state.recoveringAir, bearing:next&&!free&&distance>5?controller.cameraYaw-Math.atan2(next.x-x,next.z-z):null,heading:next?`◆ ${next.name.toUpperCase()}  ·  ${distance} м`:'',
-   ship:aboard?`${cooperative?(piloting()?'Штурвал у тебя · F передать · ':'Пассажир · F взять штурвал · '):''}${fmt(Math.abs(boat.speed)*1.944)} уз. · трюм ${ec.count('cargo')+freightQuantity(companyOrgs(),boat.vessel)}/${ec.capacity('cargo')} · ${other.name} ${Math.round(Math.hypot(other.x-x,other.z-z))} м`:
-    landPassenger?'Пассажир · '+landRideName(landPassenger.type)+' · '+fmt(landPassenger.motion.speed*3.6)+' км/ч':
-    transport.mounted?'Водитель · '+landRideName(transport.id)+' · '+fmt(controller.state.speed*3.6)+' км/ч':handParcel()?(TYCOON_GOODS[handParcel().good]?.name??'Партия')+' · '+handParcel().amount+' шт.':''});
+   marker, canLeapOff:!!swimExitPoint(),air:controller.state.air, maxAir:controller.maxAir, diving:controller.state.diving, canDive:controller.state.swimming&&world.height(x,z)<-1.55, recoveringAir:controller.state.recoveringAir, bearing:next&&!free&&distance>5?controller.cameraYaw-Math.atan2(next.x-x,next.z-z):null,heading:next?'◆ '+tr('{0} · {1} м',t(next.name).toUpperCase(),distance):'',
+   vehicleSeat:!!landPassenger||transport.mounted,
+   ship:aboard?
+    (cooperative?tr(piloting()?'Штурвал у тебя · F передать':'Пассажир · F взять штурвал')+' · ':'')+
+    tr('{0} уз. · трюм {1}/{2} · {3} {4} м',fmt(Math.abs(boat.speed)*1.944),ec.count('cargo')+freightQuantity(companyOrgs(),boat.vessel),ec.capacity('cargo'),t(other.name),Math.round(Math.hypot(other.x-x,other.z-z))):
+    landPassenger?tr('Пассажир · {0} · {1} км/ч',t(landRideName(landPassenger.type)),fmt(landPassenger.motion.speed*3.6)):
+    transport.mounted?tr('Водитель · {0} · {1} км/ч',t(landRideName(transport.id)),fmt(controller.state.speed*3.6)):
+    handParcel()?tr('{0} · {1} шт.',t(TYCOON_GOODS[handParcel().good]?.name??'Партия'),handParcel().amount):''});
  }
  function loop(now){
   if(!running)return;frame=requestAnimationFrame(loop);

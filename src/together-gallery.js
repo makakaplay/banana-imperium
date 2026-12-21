@@ -1,3 +1,4 @@
+import {localeTag} from './i18n.js';
 import {ALBUM_BYTES,ALBUM_LIMIT,CATEGORIES,localFile,photoName} from './together-album.js';
 import './together-gallery.css';
 
@@ -5,7 +6,7 @@ export const FRAMES=Object.freeze([
  [0,'Матовая бумага'],[1,'Лист пальмы'],[5,'Коралловая бухта'],[10,'Мозаика Помпей'],
  [15,'Медовый закат'],[20,'Лунная дорожка'],[30,'Праздничная ткань'],[40,'Лавровый венок']
 ]);
-const shortDate=at=>new Date(at).toLocaleDateString('ru-RU',{year:'numeric',month:'short',day:'numeric'});
+const shortDate=at=>new Date(at).toLocaleDateString(localeTag(),{year:'numeric',month:'short',day:'numeric'});
 const pin=(img,blob)=>{
  const url=URL.createObjectURL(blob);
  img.onload=img.onerror=()=>URL.revokeObjectURL(url);
@@ -82,7 +83,7 @@ export function renderGallery(parent,k,opts){
   const picture=add(media,'img','');showThumb(picture,item,album);
   const meta=add(article,'div','tfh-print-meta');
   add(meta,'small','',CATEGORIES[item.category]+' · '+shortDate(item.at));
-  add(meta,'strong','',item.caption||item.place);
+  const title=add(meta,'strong','',item.caption||item.place);if(item.caption)title.dataset.noI18n='';
   if(item.caption)add(meta,'small','',item.place);
   const linked=notes.find(n=>n.id===item.memory);
   if(linked)hint(meta,'К записи: '+linked.title);

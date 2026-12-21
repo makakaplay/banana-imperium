@@ -1,3 +1,4 @@
+import {t,tr,localeTag} from './i18n.js';
 import {normalizeProfile,HATS,WEAR,COLORS,createWardrobe} from './wardrobe.js';
 import {ROMAN_GARMENTS} from './roman-wardrobe.js';
 import './wardrobe.css';
@@ -100,6 +101,7 @@ function dressStage(parent,kit,getPartner=()=>null){
  const info=kit.e('figcaption','bi-fit-caption',undefined,figure);
  const caption=kit.e('div','bi-fit-name',undefined,info);
  const nick=kit.e('strong','',profile.name,caption);
+ nick.dataset.noI18n='';
  const detail=kit.e('span','',help[profile.color],caption);
  const turn=kit.button('Повернуть',()=>{
    flipped=!flipped;angle=flipped?Math.PI-.3:.24;
@@ -147,7 +149,7 @@ function dressStage(parent,kit,getPartner=()=>null){
   figure.dataset.color=profile.color;
   nick.textContent=profile.name;
   detail.textContent=help[profile.color];
-  preview.setAttribute('aria-label',COLORS[profile.color]+' макака '+profile.name+', '+HATS[profile.hat]+', '+WEAR[profile.wear]);
+  preview.setAttribute('aria-label',tr('{0} макака, {1}, {2}',t(COLORS[profile.color]),t(HATS[profile.hat]),t(WEAR[profile.wear])));
   if(repaint)schedule();
  }
  function release(){
@@ -208,7 +210,7 @@ function dressStage(parent,kit,getPartner=()=>null){
  for(const type of ['pointerup','pointercancel','lostpointercapture'])preview.addEventListener(type,()=>{drag=null;});
  return update;
 }
-const displayDate=new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'medium'});
+const displayDate={format:date=>new Intl.DateTimeFormat(localeTag(),{dateStyle:'short',timeStyle:'medium'}).format(date)};
 const stamp=time=>time?displayDate.format(time):'нет отметки времени';
 function downloadWorld(text){
  const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
@@ -261,19 +263,20 @@ function renderWorldLibrary(parent,kit,api,library){
  }
  for(const item of items){
   const card=kit.e('div','bi-saved-world',undefined,box);
-  kit.e('strong','',item.name,card);
+  const worldTitle=kit.e('strong','',item.name,card);
+  if(!item.damaged)worldTitle.dataset.noI18n='';
   if(!item.damaged)kit.e('small','',stamp(item.savedAt),card);
   const actions=kit.e('div','actions',undefined,card);
   if(!item.damaged){
    kit.button('Открыть мир',()=>run(()=>{
-    if(current&&!confirm('Открыть «'+item.name+'»? Текущий мир останется в архиве.'))return;
+    if(current&&!confirm(tr('Открыть «{0}»? Текущий мир останется в архиве.',item.name)))return;
     if(current)library.archive(kind);
     library.restore(kind,item.id);reopen();
    }),actions);
    kit.button('Скачать копию',()=>run(()=>downloadWorld(library.export(kind,item.id))),actions);
   }
   kit.button('Удалить копию',()=>run(()=>{
-   if(confirm('Удалить из архива «'+item.name+'»? Текущий мир останется без изменений.')){
+   if(confirm(tr('Удалить из архива «{0}»? Текущий мир останется без изменений.',item.name))){
     library.remove(kind,item.id);reopen();
    }
   }),actions);
@@ -288,7 +291,7 @@ function renderWorldLibrary(parent,kit,api,library){
    option.value=copy.id;
   }
   kit.button('Восстановить мир',()=>run(()=>{
-   if(!confirm('Вернуться к выбранной записи? Текущий мир останется в резервной копии.'))return;
+   if(!confirm(tr('Вернуться к выбранной записи? Текущий мир останется в резервной копии.')))return;
    library.recover(kind,select.value);reopen();
   }),recovery);
  }
@@ -323,7 +326,7 @@ export function renderCoopPanel(id,parent,kit,api){
  if(saved){
   const card=kit.e('div','bi-saved-world',undefined,parent);
   kit.e('strong','',library.current('coop-host')?.name||'Сохранённый мир на двоих',card);
-  const localTime=new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short'}).format(saved.savedAt);
+  const localTime=new Intl.DateTimeFormat(localeTag(),{dateStyle:'short',timeStyle:'short'}).format(saved.savedAt);
   kit.e('small','','Последнее сохранение: '+localTime,card);
  }
  if(api.stored?.warning)kit.e('p','bi-room-status',api.stored.warning,parent);

@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 import {
   BufferGeometry, CanvasTexture, Color, DoubleSide, Float32BufferAttribute, Mesh,
   MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3
@@ -355,7 +356,7 @@ function nickname(text,color) {
   ctx.fillStyle=color==='pink'?'#ffabc5':'#ffce62';
   ctx.beginPath();ctx.moveTo(29,31);ctx.lineTo(37,43);ctx.lineTo(29,55);ctx.lineTo(21,43);ctx.fill();
   ctx.fillStyle='#fff7e2';ctx.font=font;ctx.textBaseline='middle';ctx.textAlign='center';
-  ctx.fillText(text,w/2+10,45,w-87);
+  ctx.fillText(t(text),w/2+10,45,w-87);
   const map=new CanvasTexture(canvas);
   map.colorSpace=SRGBColorSpace;
   const tag=new Sprite(new SpriteMaterial({map,transparent:true,depthWrite:false,toneMapped:false,fog:false}));

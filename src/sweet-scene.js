@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 import {raisedLoggia,loggiaSteps,loggiaLanding} from './sweet-assets/roman-estates.js';
 import * as T from 'three';
 import {PLOTS,localPoint,pointAt} from './sweet-build.js';
@@ -26,7 +27,7 @@ function marker(spec,owned){
    ctx.fillStyle='#ddad65';ctx.beginPath();
    ctx.moveTo(x,49);ctx.lineTo(x+10,65);ctx.lineTo(x,81);ctx.lineTo(x-10,65);ctx.fill();
   }
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffedd0';ctx.font='600 40px Georgia';ctx.fillText(owned?'НАШ ДОМ':'УЧАСТОК',256,66);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffedd0';ctx.font='600 40px Georgia';ctx.fillText(t(owned?'НАШ ДОМ':'УЧАСТОК'),256,66);
   ctx.fillStyle='#e7c786';ctx.font='700 25px system-ui';ctx.fillText(spec.name.slice(0,28),256,127,461);
   const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
   const m=new T.Mesh(new T.PlaneGeometry(1.59,.55),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));

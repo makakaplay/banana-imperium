@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 const SIZE=160,RANGE=84,GRID=32,MID=SIZE/2,CELL=SIZE/GRID,METERS=RANGE*2/SIZE;
 export function projectMini(x,z,tx,tz,radius=RANGE){
  const dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz);
@@ -43,7 +44,7 @@ export function createMiniMap(root,height,open){
   ctx.save();ctx.translate(MID,MID);ctx.rotate(-yaw+Math.PI);
   ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,7);ctx.lineTo(0,4);ctx.lineTo(-7,7);ctx.closePath();
   ctx.strokeStyle='#0c3544';ctx.lineWidth=2.5;ctx.fillStyle='#e7fcff';ctx.stroke();ctx.fill();ctx.restore();
-  ctx.fillStyle='#eff4dd';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('С',MID,16);
+  ctx.fillStyle='#eff4dd';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(t('С'),MID,16);
  }
  return {update,dispose:()=>button.remove()};
 }

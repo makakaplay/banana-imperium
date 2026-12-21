@@ -1,3 +1,4 @@
+import {t,tr} from './i18n.js';
 import * as T from 'three';
 import {HABITATS,WILDLIFE,actionsFor,wildlifeAt} from './living-fauna-data.js';
 import {geometryFor,faunaMaterial} from './living-fauna-models.js';
@@ -158,7 +159,7 @@ export function createLivingFauna({scene,world,api,quality='medium'}){
    const distance=hypot(p.x-pos.x,p.z-pos.z),vertical=abs((pos.y??p.y)-p.y);
    if(vertical>9||distance>=(hit?.distance??Infinity))continue;
    const actions=actionsFor(p.species,distance);
-   if(actions.length)hit={...p,kind:'fauna',label:'Наблюдать · '+WILDLIFE[p.species].name,distance,actions:vertical>3.5?['wild.observe']:actions};
+   if(actions.length)hit={...p,kind:'fauna',label:tr('Наблюдать · {0}',t(WILDLIFE[p.species].name)),distance,actions:vertical>3.5?['wild.observe']:actions};
   }
   return hit;
  }

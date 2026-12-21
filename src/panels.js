@@ -1,3 +1,4 @@
+import {localeTag} from './i18n.js';
 import {fmt} from './layout.js';
 import {mapUI} from './atlas.js';
 import {optionsUI} from './ui-options.js';
@@ -33,7 +34,7 @@ function fruit(row,grade){
 }
 const savedDate=stamp=>{
  const date=new Date(stamp);
- return stamp&&Number.isFinite(date.getTime())?date.toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'}):'Дата неизвестна';
+ return stamp&&Number.isFinite(date.getTime())?date.toLocaleString(localeTag(),{dateStyle:'medium',timeStyle:'short'}):'Дата неизвестна';
 };
 function savedWorldsUI(b,k,api,data){
  const shelf=k.e('div','world-shelf',undefined,b);
@@ -112,7 +113,8 @@ function savedWorldsUI(b,k,api,data){
   const intro=k.e('div','world-intro',undefined,article);
   k.icon(intro,recovery?'watch':latest?'new':'load');
   const label=k.e('div','',undefined,intro);
-  k.e('strong','',world.name,label);
+  const worldTitle=k.e('strong','',world.name,label);
+  if(!world.damaged)worldTitle.dataset.noI18n='';
   const suffix=recovery?({'backup':'Автокопия','pre-import':'До импорта','pre-universe':'До обновления'}[world.id]):world.info??(latest?'Текущий мир':'Архив');
   k.e('small','',[suffix,savedDate(world.savedAt),world.revision?'Запись №'+world.revision:''].filter(Boolean).join(' · '),label);
   const actions=k.e('div','actions',undefined,article);
@@ -202,7 +204,7 @@ export function renderPanel(id,b,k,api,data={}){
  }
  if(id==='settings'){optionsUI(b,k,api);return;}
  if(id==='about'){
-  k.e('p','title-plate','Banana Universe · 3.0.0',b);
+  k.e('p','title-plate','Banana Universe · 3.0.1',b);
   p('Первая гроздь бананов растёт у твоей хижины. Первый покупатель ждёт за океаном. Осталось найти лодку и уговорить Рим расплатиться денариями.');
   p('Banana Imperium — приключение в вымышленной античности. Пейзажи и модели созданы для игры.');
   p('Прогресс остаётся на этом устройстве. В режиме осмотра работают отдельные сохранения.');return;

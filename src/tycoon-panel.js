@@ -1,3 +1,4 @@
+import {localeTag,t,tr} from './i18n.js';
 import './tycoon-panel.css';
 import {GOODS, CROPS, RECIPES, SITES, RANKS, ORDERS, LOGOS, SUPPLIES, TOURISM, servicesAt, atSite, capacity, freeStorage, upgradeCost, shelfCapacity, rentCost, LEASE_SECONDS, total} from './tycoon-catalog.js';
 import {marketQuote, bulkPrice, contractOffers, batchInfo, serviceQuote} from './tycoon-core.js';
@@ -8,9 +9,8 @@ import {glyph,coast,chart,floorplan} from './tycoon-engraving.js';
 const tabs={overview:'Обзор',finance:'Финансы',farms:'Плантации',production:'Производство',shops:'Магазины',staff:'Сотрудники',storage:'Склады',logistics:'Логистика',contracts:'Контракты',growth:'Развитие'};
 const labels={jungle:'Джунгли',rome:'Рим',capua:'Капуя',pompei:'Помпеи',ostia:'Остия',island:'Изумрудная лагуна'};
 const defs=Object.values(SITES),goods=Object.values(GOODS);
-const fmt=new Intl.NumberFormat('ru-RU');
-const n=v=>fmt.format(Math.round(v||0));
-const money=v=>n(v)+' д.';
+const n=v=>Math.round(v||0).toLocaleString(localeTag());
+const money=v=>tr('{0} д.',n(v));
 const signed=v=>(v>0?'+':'')+money(v);
 const time=t=>Math.floor(Math.max(0,t)/60)+':'+String(Math.ceil(Math.max(0,t))%60).padStart(2,'0');
 const lot=items=>Object.entries(items||{}).filter(([,v])=>v).map(([id,q])=>GOODS[id].name+' × '+n(q)).join(' · ');
@@ -57,7 +57,7 @@ export function renderTycoonPanel(parent,k,api,data={}){
   tab=to;siteId=id;pending=null;paint(true);
  }
  const go=(p,name,to,id='',cl='secondary')=>btn(p,name,()=>change(to,id),cl);
- const mark=(p,s)=>{const b=btn(p,dist(api.position,s)+' м',()=>api.target({x:s.x,z:s.z,name:s.name,id:'business:'+s.id}),'secondary ty-pin');glyph(b,'pin');b.title='Поставить метку · '+s.name;return b;};
+ const mark=(p,s)=>{const b=btn(p,dist(api.position,s)+' м',()=>api.target({x:s.x,z:s.z,name:s.name,id:'business:'+s.id}),'secondary ty-pin');glyph(b,'pin');b.title=tr('Поставить метку · {0}',t(s.name));return b;};
  const pick=(p,key,label,options,initial,onChange=null)=>{
   const l=k.e('label','ty-input',undefined,p);k.e('span','',label,l);
   const input=k.e('select','',undefined,l);input.dataset.field=key;
@@ -141,9 +141,9 @@ export function renderTycoonPanel(parent,k,api,data={}){
  function header(o){
   const banner=row(body,'ty-band');coast(banner);
   const left=row(banner,'ty-crest');
-  kicker(left,'Banana Tycoon  /  '+(scope==='shared'?'Общее дело':'Личное дело'));
+  kicker(left,'Banana Tycoon  /  '+t(scope==='shared'?'Общее дело':'Личное дело'));
   title(left,o.logo+'  '+o.name);
-  note(left,'Уровень '+o.level+' · '+RANKS[o.level]+'   /   Репутация '+o.rep);
+  note(left,tr('Уровень {0} · {1} / Репутация {2}',o.level,t(RANKS[o.level]),o.rep));
   const score=row(banner,'ty-metrics');
   stamp(stat(score,'Капитал',''),v=>money(v.cash));
   stamp(stat(score,'Прибыль',''),v=>signed(net(v)));
@@ -184,7 +184,7 @@ export function renderTycoonPanel(parent,k,api,data={}){
   hints(body,o);
   const facts=row(body,'ty-facts');
   stat(facts,'Предприятий',Object.keys(o.sites).length);stat(facts,'Сотрудников',o.staff.length);
-  stat(facts,'Рейсов в пути',o.routes.filter(r=>r.phase==='transit').length);stat(facts,'В работе',Object.values(o.sites).filter(s=>s.job).length+' партий');
+  stat(facts,'Рейсов в пути',o.routes.filter(r=>r.phase==='transit').length);stat(facts,'В работе',tr('{0} партий',Object.values(o.sites).filter(s=>s.job).length));
   const owned=Object.keys(o.sites);
   title(body,owned.length?'Твои предприятия':'Первый филиал');
   const group=grid(body);

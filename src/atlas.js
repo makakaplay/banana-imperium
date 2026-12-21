@@ -1,3 +1,4 @@
+import {t,tr,localeTag} from './i18n.js';
 import {SHOPS,LAND_CATALOG,vehicleSpot} from './adventure-garage.js';
 // Portolan chart. The orthographic X/Z projection uses one chart unit per metre.
 // The 3D terrain and its data only enter through panelAPI, never the main menu.
@@ -321,7 +322,7 @@ export function mapUI(parent,kit,api,data={}){
   shape(node,'text',{x:dx,y:dy,'text-anchor':anchor},title);
   const go=()=>{
    if(p.company)companyGroup.setAttribute('visibility','visible');
-   api.setDestination({...p,name:title});po.textContent='Цель: '+title;
+   api.setDestination({...p,name:title});po.textContent=tr('Цель: {0}',t(title));
    if(v.clientWidth<680)centre(p.x,p.z,588);
   };
   index.push({node,title,p,go,kind:p.company?'company':isle?'island':p.id.startsWith('home-')||houseLabels[p.id]?'home':p.kind?'adventure':'city'});
@@ -331,11 +332,12 @@ export function mapUI(parent,kit,api,data={}){
    if(r.left<frame.left||r.right>frame.right||r.top<frame.top||r.bottom>frame.bottom)centre(p.x,p.z,620);
   };
  }
+ const searchable=value=>value.trim().toLocaleLowerCase(localeTag()).normalize('NFD').replace(/\p{M}/gu,'');
  function find(){
-  const q=input.value.trim().toLocaleLowerCase('ru').replaceAll('ё','е'),kind=filter.value;
+  const q=searchable(input.value),kind=filter.value;
   matches.replaceChildren();matches.hidden=!q&&kind==='all';
   const visible=index.filter(entry=>{
-   const show=(kind==='all'||entry.kind===kind)&&entry.title.toLocaleLowerCase('ru').replaceAll('ё','е').includes(q);
+   const show=(kind==='all'||entry.kind===kind)&&(searchable(entry.title).includes(q)||searchable(t(entry.title)).includes(q));
    entry.node.style.display=show?'':'none';
    return show;
   });
@@ -366,13 +368,13 @@ export function mapUI(parent,kit,api,data={}){
   const partner=shape(current,'g',{class:'map-companion-point',visibility:'hidden'});
   shape(partner,'circle',{r:13,fill:'#29192d',stroke:'#ffcad7','stroke-width':2.8});
   const center=shape(partner,'circle',{r:6,fill:'#ee6fa5',stroke:'#241924','stroke-width':1.4});
-  const tag=shape(partner,'text',{x:17,y:4,class:'map-companion-name'},'');
+  const tag=shape(partner,'text',{x:17,y:4,class:'map-companion-name','data-no-i18n':''},'');
   const locate=kit.button('Найти напарника',()=>{
    const p=api.companion;if(p)centre(p.x,p.z,620);
   },tools);
   function refresh(){
    const p=api.companion;locate.disabled=!p;
-   companionLabel.textContent=p?'Напарник · '+p.name:'Напарник не подключён';
+   companionLabel.textContent=p?tr('Напарник · {0}',p.name):'Напарник не подключён';
    partner.setAttribute('visibility',p?'visible':'hidden');
    if(p){
     partner.setAttribute('transform','translate('+point(clamp(p.x,-680,680),clamp(p.z,-210,210))+')');

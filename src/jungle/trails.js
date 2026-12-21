@@ -1,3 +1,4 @@
+import {t} from '../i18n.js';
 import * as T from 'three';
 import { trailMap } from './textures.js';
 import { Kit,PI,TAU,sin,cos,polar,at,between,pick,seed,local,mesh } from './kit.js';
@@ -176,7 +177,7 @@ export function signs(env){
     env.collider(x,z,.105,{height:2.22});
     if(!cp)return;
     cp.fillStyle='#ffe1a0';cp.textAlign='center';cp.textBaseline='middle';
-    cp.font='bold '+(label.length>6?59:71)+'px serif';cp.fillText(label,256,i*128+69,462);
+    cp.font='bold '+(label.length>6?59:71)+'px serif';cp.fillText(t(label),256,i*128+69,462);
     for(const [u,v]of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
       const p=f((u-.5)*1.87*s,1.74+(v-.5)*.454,.105);
       points.push(...p);uv.push(u,1-(i+1-v)/signs.length);

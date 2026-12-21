@@ -1,3 +1,4 @@
+import {localeTag} from './i18n.js';
 import * as T from 'three';
 import {VESSELS} from './economy-config.js';
 import './transport-catalog.css';
@@ -87,7 +88,7 @@ function preview(host,id,edition,land,k){
 }
 const catalog={...LAND_CATALOG,...VESSELS};
 const landKey=id=>Object.hasOwn(LAND_CATALOG,id);
-const number=(n,d=0)=>n.toLocaleString('ru-RU',{maximumFractionDigits:d});
+const number=(n,d=0)=>n.toLocaleString(localeTag(),{maximumFractionDigits:d});
 const price=n=>number(n)+' ден.';
 const shortName={bike:'Велосипед',moto:'Мотоцикл',buggy:'Пикап',quad:'Квадроцикл',dune:'Багги',jeep:'Внедорожник',chariot:'Колесница',raft:'Плот',balsa:'Бальса',canoe:'Каноэ',fishing:'Рыбацкая',trade:'Торговая',sail:'Парусник',large:'Грузовое',jetski:'Гидроцикл',speedboat:'Катер',yacht:'Яхта'};
 function meter(k,parent,name,reading,fill){

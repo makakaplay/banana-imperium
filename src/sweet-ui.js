@@ -1,3 +1,4 @@
+import {localeTag,tr} from './i18n.js';
 import './sweet-ui.css';
 import {PLOTS} from './sweet-build.js';
 import {renderSweetLife} from './sweet-life-panel.js';
@@ -5,7 +6,7 @@ import {openStudio} from './sweet-editor.js';
 import {extent} from './sweet-scene.js';
 
 const tabs={realty:'Недвижимость',build:'Строительство',furniture:'Мебель',garden:'Сад',kitchen:'Кухня',pets:'Питомцы',stock:'Хранилище',photo:'Фотоальбом'};
-const coin=n=>new Intl.NumberFormat('ru-RU').format(n)+' ден.';
+const coin=n=>tr('{0} ден.',n.toLocaleString(localeTag()));
 function select(kit,parent,label,map,current,change){
  const l=kit.e('label','sh-control',label,parent),d=kit.e('select','',undefined,l);
  for(const [id,name] of map){const o=kit.e('option','',name,d);o.value=id;}
@@ -39,7 +40,7 @@ export function renderSweetHome(parent,kit,api,data={}){
    const card=kit.e('article','sh-lot',undefined,choices);
    card.dataset.region=site.id;const them=api.state.build.owned[site.id],z=extent(site);
    card.classList.toggle('sh-lot-active',plot.id===site.id);
-   kit.e('small','sh-kicker',them?'ВАШ УЧАСТОК':z.width*z.depth+' м² · '+coin(site.price),card);
+   kit.e('small','sh-kicker',them?'ВАШ УЧАСТОК':tr('{0} м²',z.width*z.depth)+' · '+coin(site.price),card);
    kit.e('h3','',site.name,card);kit.e('p','',site.description,card);
    const actions=kit.e('div','sh-tools-row',undefined,card);
    if(!them&&site.estate)kit.button('С обстановкой · '+coin(site.estate.price),()=>{
