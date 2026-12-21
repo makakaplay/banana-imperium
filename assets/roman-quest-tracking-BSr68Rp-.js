@@ -1,0 +1,1 @@
+import{l as f}from"./roman-transit-D2bdya9D.js";const e=new WeakMap;function a(t){return e.get(t)}function c(t,o,s=!1){const n=f(t.state,o,t.time,t.position);if(!n){e.get(t)===o&&e.delete(t);return}e.set(t,o),s?t.mark(n):t.trackRoman?.(n)}export{c as a,a as f};
