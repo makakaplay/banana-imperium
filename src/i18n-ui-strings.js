@@ -14,7 +14,7 @@ const rows=[
  ['Главное меню','Main menu','Menú principal','Menu principal','القائمة الرئيسية','主菜单'],
  ['Игровой мир','Game world','Mundo del juego','Monde du jeu','عالم اللعبة','游戏世界'],
  ['Готовлю экспедицию…','Preparing the expedition…','Preparando la expedición…','Préparation de l’expédition…','جارٍ تجهيز البعثة…','正在准备探险……'],
- ['Версия 3.0.1','Version 3.0.1','Versión 3.0.1','Version 3.0.1','الإصدار 3.0.1','版本 3.0.1'],
+ ['Версия 3.0.2','Version 3.0.2','Versión 3.0.2','Version 3.0.2','الإصدار 3.0.2','版本 3.0.2'],
  ['The Future of Banana Civilization.','The Future of Banana Civilization.','El futuro de la civilización bananera.','L’avenir de la civilisation bananière.','مستقبل حضارة الموز.','香蕉文明的未来。'],
  ['Закрыть','Close','Cerrar','Fermer','إغلاق','关闭'],
  ['{0} ден.','{0} den.','{0} den.','{0} den.','{0} دينار','{0} 第纳尔'],
@@ -103,5 +103,9 @@ const rows=[
  ['{0} партий','{0} batches','{0} lotes','{0} lots','{0} دفعات','{0} 批'],
  ['Уровень {0} · {1} / Репутация {2}','Level {0} · {1} / Reputation {2}','Nivel {0} · {1} / Reputación {2}','Niveau {0} · {1} / Réputation {2}','المستوى {0} · {1} / السمعة {2}','等级 {0} · {1} / 声望 {2}'],
  ['Поставить метку · {0}','Mark location · {0}','Marcar lugar · {0}','Marquer le lieu · {0}','تحديد الموقع · {0}','标记地点 · {0}'],
+ ['Банановая гильдия','Banana Guild','Gremio Bananero','Guilde de la banane','نقابة الموز','香蕉公会'],
+ ['Первые шаги · {0} / {1}','First steps · {0} / {1}','Primeros pasos · {0} / {1}','Premiers pas · {0} / {1}','الخطوات الأولى · {0} / {1}','入门 · {0} / {1}'],
+ ['Покупка {0}','Buy for {0}','Comprar por {0}','Acheter pour {0}','شراء مقابل {0}','购买需 {0}'],
+ ['Покупка {0} или {1} за 5 минут','Buy for {0} or rent for {1} per 5 minutes','Comprar por {0} o alquilar por {1} cada 5 minutos','Acheter pour {0} ou louer pour {1} par tranche de 5 minutes','شراء مقابل {0} أو استئجار مقابل {1} لكل 5 دقائق','购买需 {0}，或每 5 分钟租用需 {1}'],
 ];
 export default Object.fromEntries(['en','es','fr','ar','zh-Hans'].map((lang,i)=>[lang,Object.fromEntries(rows.map(row=>[row[0],row[i+1]]))]));

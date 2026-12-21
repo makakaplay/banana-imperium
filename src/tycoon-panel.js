@@ -142,7 +142,8 @@ export function renderTycoonPanel(parent,k,api,data={}){
   const banner=row(body,'ty-band');coast(banner);
   const left=row(banner,'ty-crest');
   kicker(left,'Banana Tycoon  /  '+t(scope==='shared'?'Общее дело':'Личное дело'));
-  title(left,o.logo+'  '+o.name);
+  const orgTitle=title(left,o.logo+'  '+(o.name==='Банановая гильдия'?t(o.name):o.name));
+  orgTitle.dataset.noI18n='';
   note(left,tr('Уровень {0} · {1} / Репутация {2}',o.level,t(RANKS[o.level]),o.rep));
   const score=row(banner,'ty-metrics');
   stamp(stat(score,'Капитал',''),v=>money(v.cash));
@@ -175,7 +176,7 @@ export function renderTycoonPanel(parent,k,api,data={}){
    [o.routes.length||o.completedTrips,'Найми водителя и создай первую линию между предприятиями.','logistics']
   ];
   const i=route.findIndex(r=>!r[0]);if(i<0)return;
-  const b=row(p,'ty-tip'),text=row(b,'ty-copy');kicker(text,'Первые шаги · '+(i+1)+' / '+route.length);
+  const b=row(p,'ty-tip'),text=row(b,'ty-copy');kicker(text,tr('Первые шаги · {0} / {1}',i+1,route.length));
   note(text,route[i][1]);const a=actions(b);
   go(a,tabs[route[i][2]],route[i][2],'','gold-button');act(a,'Скрыть','hints',[false],'secondary');
  }
@@ -193,7 +194,7 @@ export function renderTycoonPanel(parent,k,api,data={}){
    const a=row(c);kicker(a,labels[s.city??s.region]);mark(a,s);
    title(c,site?.name||s.name);
    if(!site){
-    note(c,'Покупка '+money(s.price)+(s.type==='shop'?' или '+money(rentCost(id))+' за 5 минут':''));
+    note(c,s.type==='shop'?tr('Покупка {0} или {1} за 5 минут',money(s.price),money(rentCost(id))):tr('Покупка {0}',money(s.price)));
    }else{
     note(c,'На складе '+total(site.stock)+' · Прибыль '+signed(net(site)));
     const issue=site.rented&&!site.lease?'Аренда истекла':!freeStorage(o,id)?'Склад заполнен':

@@ -1,5 +1,10 @@
 # Журнал изменений
 
+## 3.0.2 — Banana Universe
+
+- English is first in the language picker and starts automatically on first visit. A saved language choice, including Russian, takes precedence.
+- Refined purchase and onboarding labels in the enterprise overview. The two-region world and its save isolation are unchanged.
+
 ## 3.0.1 — Banana Universe
 
 - В главном меню появились русский, английский, испанский, французский, арабский и упрощённый китайский. Выбор запоминается локально.

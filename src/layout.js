@@ -192,7 +192,7 @@ export function createLayout(host,commands){
     o.dataset.noI18n='';
   }
   const menuFoot=e('div','menu-foot',undefined,menu);
-  e('span','', 'Версия 3.0.1',menuFoot);
+  e('span','', 'Версия 3.0.2',menuFoot);
   const loading=e('div','casting-off',undefined,host);loading.hidden=true;loading.setAttribute('role','status');
   icon(loading,'new');e('span','','Готовлю экспедицию…',loading);e('i','',undefined,loading);
   function setLoading(flag){

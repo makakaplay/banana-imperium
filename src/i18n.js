@@ -2,20 +2,22 @@ import catalog from './i18n-catalog.js';
 import core from './i18n-ui-strings.js';
 
 export const LOCALE_KEY='banana.imperium.locale';
+export const DEFAULT_LOCALE='en';
 export const LANGUAGES=Object.freeze({
- ru:'Русский',en:'English',es:'Español',fr:'Français',ar:'العربية','zh-Hans':'简体中文'
+ en:'English',ru:'Русский',es:'Español',fr:'Français',ar:'العربية','zh-Hans':'简体中文'
 });
 const has=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 export function normalizeLocale(value) {
  const locale=String(value??'').trim();
  if(has(LANGUAGES,locale))return locale;
  const base=locale.toLowerCase().split(/[-_]/)[0];
- return base==='zh'?'zh-Hans':has(LANGUAGES,base)?base:'ru';
+ return base==='zh'?'zh-Hans':has(LANGUAGES,base)?base:DEFAULT_LOCALE;
 }
+// Preserve authored text when imported outside the browser entry point.
 let locale='ru';
 const tables=new Map();
 let generated=null,loadingCatalog=null;
-// A Russian-default startup never fetches the generated text. UI labels come
+// A saved Russian startup never fetches the generated text. UI labels come
 // from the small reviewed dictionary; build the larger dictionary once on
 // demand. Expose a promise so 3D signs and initial tutorial render together.
 export function prepareCatalog(){
@@ -75,7 +77,7 @@ function tableFor(lang){
 export function getLocale(){return locale;}
 export function localeTag(){return locale==='ru'?'ru-RU':locale;}
 export function readLocale(storage){
- try{return normalizeLocale(storage?.getItem(LOCALE_KEY));}catch{return 'ru';}
+ try{return normalizeLocale(storage?.getItem(LOCALE_KEY));}catch{return DEFAULT_LOCALE;}
 }
 export function setLocale(next,storage){
  locale=normalizeLocale(next);
